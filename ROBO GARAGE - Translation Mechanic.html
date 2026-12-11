@@ -1,0 +1,3435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ROBO GARAGE: TRANSLATION MECHANIC</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Fredoka & Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --roblox-blue: #00A2FF;
+      --roblox-blue-dark: #0077CC;
+      --roblox-green: #00B06F;
+      --roblox-green-dark: #008252;
+      --roblox-red: #F63E3E;
+      --roblox-red-dark: #C22222;
+      --roblox-yellow: #FFC800;
+      --roblox-yellow-dark: #CC9A00;
+      --roblox-dark: #191B1D;
+      --roblox-panel: rgba(25, 27, 29, 0.94);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background-color: #111315;
+      color: #ffffff;
+    }
+
+    .font-roblox {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.03em;
+    }
+
+    /* Gaya Tombol 3D ala Roblox */
+    .btn-roblox {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 3px solid rgba(0, 0, 0, 0.35);
+      transition: transform 0.08s ease, filter 0.12s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+    }
+    .btn-roblox:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+    .btn-roblox:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+    .btn-roblox:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #00D084 0%, #00B06F 100%);
+      box-shadow: 0 5px 0 #007549, 0 8px 16px rgba(0, 0, 0, 0.35);
+      color: #fff;
+    }
+    .btn-green:active:not(:disabled) {
+      box-shadow: 0 2px 0 #007549;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #29B6FF 0%, #0095EB 100%);
+      box-shadow: 0 5px 0 #0066A3, 0 8px 16px rgba(0, 0, 0, 0.35);
+      color: #fff;
+    }
+    .btn-blue:active:not(:disabled) {
+      box-shadow: 0 2px 0 #0066A3;
+    }
+
+    .btn-yellow {
+      background: linear-gradient(180deg, #FFD83B 0%, #F5B800 100%);
+      box-shadow: 0 5px 0 #B38300, 0 8px 16px rgba(0, 0, 0, 0.35);
+      color: #1A1A1A;
+      text-shadow: none;
+    }
+    .btn-yellow:active:not(:disabled) {
+      box-shadow: 0 2px 0 #B38300;
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #FF5959 0%, #E02B2B 100%);
+      box-shadow: 0 5px 0 #991717, 0 8px 16px rgba(0, 0, 0, 0.35);
+      color: #fff;
+    }
+    .btn-red:active:not(:disabled) {
+      box-shadow: 0 2px 0 #991717;
+    }
+
+    .btn-dark {
+      background: linear-gradient(180deg, #393D42 0%, #26292D 100%);
+      box-shadow: 0 4px 0 #141618, 0 6px 12px rgba(0, 0, 0, 0.35);
+      color: #fff;
+    }
+    .btn-dark:active:not(:disabled) {
+      box-shadow: 0 1px 0 #141618;
+    }
+
+    /* Panel Bergaya Roblox */
+    .roblox-card {
+      background: var(--roblox-panel);
+      border: 3px solid #3A3F45;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Animasi Rotasi HP */
+    @keyframes rotatePhone {
+      0%, 15% { transform: rotate(0deg); }
+      45%, 70% { transform: rotate(-90deg); }
+      90%, 100% { transform: rotate(0deg); }
+    }
+    .animate-phone-rotate {
+      animation: rotatePhone 2.4s ease-in-out infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseScale {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .animate-pulse-scale {
+      animation: pulseScale 1.6s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    /* Canvas 3D Penuh */
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+      cursor: grab;
+    }
+    #game-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Overlay Layar UI */
+    .screen-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .screen-layer.active {
+      display: flex;
+    }
+
+    /* Layer modal berada di atas layar biasa agar tombol modal selalu dapat diklik */
+    .modal-layer {
+      z-index: 55 !important;
+    }
+
+    /* Tombol global berada di atas screen-layer namun di bawah modal aktif */
+    #global-top-controls {
+      z-index: 45;
+    }
+
+    /* Deteksi Portrait Otomatis pada Perangkat Layar Lebar Terbatas */
+    #portrait-warning {
+      display: none;
+    }
+    @media screen and (orientation: portrait) and (max-width: 900px) {
+      #portrait-warning.enable-auto-portrait {
+        display: flex !important;
+      }
+    }
+
+    /* Label 3D Mengambang di atas Komponen - Interaktif */
+    .component-tag {
+      position: fixed;
+      z-index: 18;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .component-tag:hover {
+      filter: brightness(1.15);
+      transform: translate(-50%, -106%) scale(1.08);
+    }
+    .component-tag:active {
+      transform: translate(-50%, -98%) scale(0.98);
+    }
+
+    @keyframes tagPulseAlert {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7), 0 4px 12px rgba(0, 0, 0, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(251, 191, 36, 0), 0 4px 14px rgba(0, 0, 0, 0.65); }
+    }
+    .tag-damaged-pulse {
+      animation: tagPulseAlert 1.8s infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CANVAS 3D UTAMA (THREE.JS) -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- TOMBOL GLOBAL POJOK KANAN ATAS (FULLSCREEN & AUDIO) -->
+  <div id="global-top-controls" class="fixed top-3 right-3 flex items-center gap-2 pointer-events-auto">
+    <button type="button" id="btn-global-mute" onclick="AudioEngine.toggleMute()" title="Suara On/Off"
+      class="btn-roblox btn-dark px-3 py-2 text-sm">
+      <span id="icon-mute">🔊</span>
+    </button>
+    <button type="button" id="btn-global-fullscreen" onclick="toggleFullscreen()" title="Layar Penuh"
+      class="btn-roblox btn-blue px-3 py-2 text-sm">
+      <span>⛶</span>
+      <span class="hidden sm:inline">Fullscreen</span>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       OVERLAY 0: LAYAR ORIENTASI LANDSCAPE AWAL
+       ========================================================= -->
+  <div id="screen-orientation" class="screen-layer active items-center justify-center bg-slate-950/95 z-40">
+    <div class="roblox-card max-w-lg w-full p-6 sm:p-8 text-center border-sky-500/60">
+      <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-sky-500/20 border-2 border-sky-400 mb-4">
+        <!-- Ikon HP Berputar -->
+        <svg class="w-12 h-12 text-sky-400 animate-phone-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="7" y="2" width="10" height="20" rx="2" ry="2"></rect>
+          <line x1="12" y1="18" x2="12.01" y2="18" stroke-width="3" stroke-linecap="round"></line>
+        </svg>
+      </div>
+      <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
+        Mode Tampilan Optimal
+      </div>
+      <h1 class="font-roblox text-2xl sm:text-3xl font-bold text-white mb-2">
+        GUNAKAN POSISI LANDSCAPE
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base mb-6 leading-relaxed">
+        Untuk pengalaman bermain 3D bengkel terbaik, miringkan HP Anda ke posisi <strong class="text-sky-400">horizontal (landscape)</strong> atau aktifkan mode <strong class="text-emerald-400">Fullscreen</strong>.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button type="button" onclick="requestLandscapeAndFullscreen()" class="btn-roblox btn-blue px-5 py-3 text-base">
+          <span>📱</span> Layar Penuh & Landscape
+        </button>
+        <button type="button" onclick="enterHomeFromOrientation()" class="btn-roblox btn-green px-7 py-3 text-base">
+          <span>▶</span> MULAI
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERINGATAN OTOMATIS JIKA HP KEMBALI KE PORTRAIT SAAT BERMAIN -->
+  <div id="portrait-warning" class="fixed inset-0 z-[60] bg-slate-950/95 items-center justify-center p-6 text-center">
+    <div class="roblox-card max-w-sm w-full p-6 border-amber-500">
+      <svg class="w-14 h-14 text-amber-400 mx-auto mb-3 animate-phone-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="7" y="2" width="10" height="20" rx="2" ry="2"></rect>
+        <line x1="12" y1="18" x2="12.01" y2="18" stroke-width="3" stroke-linecap="round"></line>
+      </svg>
+      <h2 class="font-roblox text-xl font-bold text-amber-300 mb-2">Putar Perangkat Anda!</h2>
+      <p class="text-slate-300 text-sm mb-4">Miringkan HP ke posisi mendatar (landscape) agar kontrol dan tampilan bengkel 3D tidak terpotong.</p>
+      <button type="button" onclick="requestLandscapeAndFullscreen()" class="btn-roblox btn-yellow px-4 py-2 text-sm w-full">
+        Aktifkan Landscape
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       HALAMAN 1: HOME PAGE (LATAR BELAKANG 3D AKTIF)
+       ========================================================= -->
+  <div id="screen-home" class="screen-layer items-center justify-between flex-col py-6 px-4 pointer-events-none">
+    <!-- Header Judul -->
+    <div class="text-center mt-2 sm:mt-4 pointer-events-auto animate-float">
+      <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-slate-900/85 border-2 border-sky-400 text-sky-300 text-xs sm:text-sm font-bold mb-2 shadow-lg">
+        <span>🔧</span> SIMULASI BENGKEL MATEMATIKA • TRANSFORMASI GEOMETRI
+      </div>
+      <h1 class="font-roblox text-3xl sm:text-5xl md:text-6xl font-bold text-white tracking-wide"
+          style="text-shadow: 0 5px 0 #005B99, 0 10px 25px rgba(0,0,0,0.85);">
+        ROBO GARAGE
+      </h1>
+      <div class="inline-block bg-amber-400 text-slate-950 font-roblox font-bold text-base sm:text-xl px-5 py-1 rounded-xl border-2 border-slate-900 shadow-lg -mt-1">
+        TRANSLATION MECHANIC
+      </div>
+    </div>
+
+    <!-- Menu Tombol Bawah -->
+    <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-3 pointer-events-auto">
+      <button type="button" onclick="goToScreen('screen-identity')" class="btn-roblox btn-green px-8 py-3.5 text-lg sm:text-xl animate-pulse-scale">
+        <span>▶</span> MULAI
+      </button>
+      <button type="button" onclick="openModal('modal-guide')" class="btn-roblox btn-blue px-6 py-3.5 text-base sm:text-lg">
+        <span>📖</span> PETUNJUK
+      </button>
+      <button type="button" onclick="openModal('modal-settings')" class="btn-roblox btn-dark px-6 py-3.5 text-base sm:text-lg">
+        <span>⚙️</span> PENGATURAN
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       HALAMAN 2: IDENTITAS PEMAIN
+       ========================================================= -->
+  <div id="screen-identity" class="screen-layer items-center justify-center bg-slate-950/75 backdrop-blur-sm">
+    <div class="roblox-card max-w-md w-full p-6 sm:p-7">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-xl bg-sky-500 flex items-center justify-center text-2xl border-2 border-sky-300 shadow">
+          👷
+        </div>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Langkah 1 dari 4</span>
+          <h2 class="font-roblox text-2xl font-bold text-white">IDENTITAS MEKANIK</h2>
+        </div>
+      </div>
+
+      <p class="text-slate-300 text-sm mb-5">
+        Masukkan nama dan kelas Anda sebelum masuk ke bengkel pelatihan mekanik Robo Garage.
+      </p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Nama Lengkap / Panggilan</label>
+          <input id="input-player-name" type="text" maxlength="24" placeholder="Contoh: Raka Pratama"
+            class="w-full px-4 py-3 rounded-xl bg-slate-800/90 border-2 border-slate-600 focus:border-sky-400 focus:outline-none text-white font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Kelas</label>
+          <input id="input-player-class" type="text" maxlength="16" placeholder="Contoh: IX-A / XI IPA 2"
+            class="w-full px-4 py-3 rounded-xl bg-slate-800/90 border-2 border-slate-600 focus:border-sky-400 focus:outline-none text-white font-semibold" />
+        </div>
+        <p id="identity-error" class="text-rose-400 text-xs font-semibold hidden">
+          ⚠️ Harap isi Nama dan Kelas terlebih dahulu!
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 mt-6">
+        <button type="button" onclick="goToScreen('screen-home')" class="btn-roblox btn-dark px-4 py-2.5 text-sm">
+          ← Kembali
+        </button>
+        <button type="button" onclick="submitIdentity()" class="btn-roblox btn-green px-6 py-2.5 text-base flex-1">
+          LANJUTKAN →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       HALAMAN 3: TUJUAN PEMBELAJARAN
+       ========================================================= -->
+  <div id="screen-objectives" class="screen-layer items-center justify-center bg-slate-950/75 backdrop-blur-sm">
+    <div class="roblox-card max-w-2xl w-full p-6 sm:p-7 my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center text-2xl font-bold border-2 border-amber-200">
+            🎯
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Langkah 2 dari 4</span>
+            <h2 class="font-roblox text-2xl font-bold text-white">TUJUAN PEMBELAJARAN</h2>
+          </div>
+        </div>
+        <span id="badge-student-obj" class="hidden sm:inline-block px-3 py-1 rounded-lg bg-slate-800 border border-slate-600 text-xs font-semibold text-sky-300"></span>
+      </div>
+
+      <p class="text-slate-300 text-sm mb-4">
+        Setelah menyelesaikan misi perbaikan di <strong class="text-white">Robo Garage</strong>, peserta didik diharapkan mampu:
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+        <div class="p-4 rounded-xl bg-slate-800/85 border-2 border-sky-500/40 flex items-start gap-3">
+          <span class="w-8 h-8 rounded-lg bg-sky-500 text-white font-roblox font-bold flex items-center justify-center shrink-0">1</span>
+          <p class="text-sm text-slate-100 font-medium">Memahami konsep dasar <strong class="text-sky-300">translasi (pergeseran)</strong> pada bidang koordinat.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-800/85 border-2 border-emerald-500/40 flex items-start gap-3">
+          <span class="w-8 h-8 rounded-lg bg-emerald-500 text-white font-roblox font-bold flex items-center justify-center shrink-0">2</span>
+          <p class="text-sm text-slate-100 font-medium">Menentukan <strong class="text-emerald-300">koordinat bayangan</strong> suatu titik setelah ditranslasikan.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-800/85 border-2 border-amber-500/40 flex items-start gap-3">
+          <span class="w-8 h-8 rounded-lg bg-amber-500 text-slate-900 font-roblox font-bold flex items-center justify-center shrink-0">3</span>
+          <p class="text-sm text-slate-100 font-medium">Menentukan <strong class="text-amber-300">vektor translasi</strong> maupun titik asal dari bayangan yang diketahui.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-800/85 border-2 border-purple-500/40 flex items-start gap-3">
+          <span class="w-8 h-8 rounded-lg bg-purple-500 text-white font-roblox font-bold flex items-center justify-center shrink-0">4</span>
+          <p class="text-sm text-slate-100 font-medium">Menyelesaikan <strong class="text-purple-300">permasalahan translasi</strong> dalam kehidupan sehari-hari.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" onclick="goToScreen('screen-identity')" class="btn-roblox btn-dark px-4 py-2.5 text-sm">
+          ← Kembali
+        </button>
+        <button type="button" onclick="openMaterialScreen()" class="btn-roblox btn-green px-6 py-2.5 text-base">
+          LANJUT KE MATERI →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       HALAMAN 4: MATERI PEMBELAJARAN + DIAGRAM CARTESIAN INTERAKTIF
+       ========================================================= -->
+  <div id="screen-material" class="screen-layer items-center justify-center bg-slate-950/80 backdrop-blur-sm">
+    <div class="roblox-card max-w-4xl w-full p-5 sm:p-6 my-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-xl border-2 border-emerald-300">
+            📘
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Langkah 3 dari 4 • Modul Mekanik</span>
+            <h2 class="font-roblox text-xl sm:text-2xl font-bold text-white">MATERI TRANSLASI (PERGESERAN)</h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- Kolom Kiri: Ringkasan Teori & Rumus -->
+        <div class="lg:col-span-7 space-y-3 text-sm">
+          <div class="p-3.5 rounded-xl bg-slate-800/90 border border-slate-600">
+            <h3 class="font-roblox text-sky-400 font-bold text-base mb-1">A. Pengertian Translasi</h3>
+            <p class="text-slate-200 leading-relaxed">
+              <strong>Translasi</strong> adalah transformasi geometri yang memindahkan setiap titik pada bidang dengan jarak dan arah tertentu tanpa mengubah bentuk maupun ukuran bangun tersebut.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-800/90 border border-emerald-500/50">
+            <h3 class="font-roblox text-emerald-400 font-bold text-base mb-1">B. Rumus Translasi</h3>
+            <p class="text-slate-200 mb-2">
+              Jika titik <span class="text-sky-300 font-bold">A(x, y)</span> ditranslasikan oleh vektor <span class="text-amber-300 font-bold">T(a, b)</span>, maka bayangannya adalah:
+            </p>
+            <div class="py-2 px-4 rounded-lg bg-slate-950 border border-emerald-400/50 text-center font-mono text-base sm:text-lg font-bold text-emerald-300">
+              A(x, y) &nbsp;—[T(a, b)]→&nbsp; A'(x + a, y + b)
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-800/90 border border-slate-600">
+            <h3 class="font-roblox text-amber-400 font-bold text-base mb-1">C. Keterangan Pergeseran</h3>
+            <ul class="space-y-1 text-slate-200 text-xs sm:text-sm">
+              <li>• <strong class="text-amber-300">a</strong> = pergeseran horizontal (sejajar sumbu X): <span class="text-emerald-400 font-semibold">Positif (+) ke kanan</span>, <span class="text-rose-400 font-semibold">Negatif (−) ke kiri</span>.</li>
+              <li>• <strong class="text-amber-300">b</strong> = pergeseran vertikal (sejajar sumbu Y): <span class="text-emerald-400 font-semibold">Positif (+) ke atas</span>, <span class="text-rose-400 font-semibold">Negatif (−) ke bawah</span>.</li>
+            </ul>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-sky-950/60 border border-sky-400/50">
+            <h3 class="font-roblox text-sky-300 font-bold text-base mb-1">D. Contoh Soal & Pembahasan</h3>
+            <p class="text-slate-200 text-xs sm:text-sm">
+              Titik <strong>A(2, 3)</strong> ditranslasikan oleh <strong>T(4, −2)</strong>. Tentukan koordinat bayangan A'!
+            </p>
+            <p class="text-emerald-300 font-mono font-bold text-xs sm:text-sm mt-1">
+              Penyelesaian: A'(2 + 4, 3 + (−2)) = A'(6, 1)
+            </p>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Visualisasi Bidang Koordinat Cartesian Interaktif -->
+        <div class="lg:col-span-5 flex flex-col justify-between p-3.5 rounded-xl bg-slate-900 border-2 border-slate-700">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-roblox text-sm font-bold text-amber-300">📊 Visualisasi Cartesian</span>
+              <span id="cartesian-caption" class="text-xs font-mono text-emerald-300 font-bold">A(2,3) → A'(6,1)</span>
+            </div>
+            <div class="w-full aspect-square max-h-[250px] mx-auto bg-slate-950 rounded-xl border border-slate-700 overflow-hidden">
+              <canvas id="cartesian-canvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <!-- Kontrol Interaktif Simulasi Contoh -->
+          <div class="mt-3 pt-2 border-t border-slate-800">
+            <p class="text-[11px] text-slate-400 mb-2">Coba ubah vektor translasi T(a, b) pada titik A(2, 3):</p>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-slate-800 px-2.5 py-1.5 rounded-lg flex items-center justify-between">
+                <span>Geser a: <strong id="demo-val-a" class="text-amber-300">4</strong></span>
+                <div class="flex gap-1">
+                  <button type="button" onclick="adjustDemoVector(-1, 0)" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 rounded font-bold">-</button>
+                  <button type="button" onclick="adjustDemoVector(1, 0)" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 rounded font-bold">+</button>
+                </div>
+              </div>
+              <div class="bg-slate-800 px-2.5 py-1.5 rounded-lg flex items-center justify-between">
+                <span>Geser b: <strong id="demo-val-b" class="text-amber-300">-2</strong></span>
+                <div class="flex gap-1">
+                  <button type="button" onclick="adjustDemoVector(0, -1)" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 rounded font-bold">-</button>
+                  <button type="button" onclick="adjustDemoVector(0, 1)" class="px-2 py-0.5 bg-slate-700 hover:bg-slate-600 rounded font-bold">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-700">
+        <button type="button" onclick="goToScreen('screen-objectives')" class="btn-roblox btn-dark px-4 py-2.5 text-sm">
+          ← Kembali
+        </button>
+        <button type="button" onclick="startPracticeQuiz()" class="btn-roblox btn-green px-6 py-2.5 text-base">
+          LANJUT KE LATIHAN (5 SOAL) →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       HALAMAN 5: LATIHAN SOAL (5 SOAL PILIHAN GANDA A-E)
+       ========================================================= -->
+  <div id="screen-practice" class="screen-layer items-center justify-center bg-slate-950/80 backdrop-blur-sm">
+    <div class="roblox-card max-w-2xl w-full p-5 sm:p-7 my-auto">
+      <!-- Konten Soal Aktif -->
+      <div id="practice-quiz-box">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Langkah 4 dari 4 • Uji Kompetensi</span>
+            <h2 class="font-roblox text-xl sm:text-2xl font-bold text-white">LATIHAN SOAL TRANSLASI</h2>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-xl bg-slate-800 border-2 border-sky-500/50 font-roblox text-sm sm:text-base font-bold text-sky-300">
+            Soal <span id="prac-num">1</span> / 5
+          </div>
+        </div>
+
+        <!-- Progress bar latihan -->
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-5">
+          <div id="prac-progress-bar" class="h-full bg-sky-400 transition-all duration-300" style="width: 20%"></div>
+        </div>
+
+        <!-- Pertanyaan -->
+        <div class="p-4 rounded-xl bg-slate-800/90 border border-slate-600 mb-4">
+          <p id="prac-question" class="text-white text-sm sm:text-base font-semibold leading-relaxed"></p>
+        </div>
+
+        <!-- Opsi A-E -->
+        <div id="prac-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4"></div>
+
+        <!-- Pembahasan Setelah Menjawab -->
+        <div id="prac-feedback" class="hidden p-4 rounded-xl border-2 mb-4 text-sm">
+          <div id="prac-feedback-title" class="font-roblox font-bold text-base mb-1"></div>
+          <p id="prac-feedback-exp" class="text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" id="btn-prac-next" onclick="nextPracticeQuestion()" class="hidden btn-roblox btn-blue px-6 py-2.5 text-base">
+            Soal Berikutnya →
+          </button>
+        </div>
+      </div>
+
+      <!-- Konten Skor Akhir Latihan -->
+      <div id="practice-result-box" class="hidden text-center py-4">
+        <div class="w-20 h-20 rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center text-4xl mx-auto mb-3 border-4 border-amber-200 shadow-lg">
+          🏆
+        </div>
+        <h2 class="font-roblox text-2xl sm:text-3xl font-bold text-white mb-1">LATIHAN SELESAI!</h2>
+        <p class="text-slate-300 text-sm mb-5">Kamu telah menyelesaikan pemanasan sebelum masuk ke bengkel.</p>
+
+        <div class="inline-block px-8 py-4 rounded-2xl bg-slate-800 border-2 border-emerald-400 mb-6">
+          <div class="text-xs uppercase tracking-wider text-slate-400 font-bold">Skor Latihan Kamu</div>
+          <div id="prac-final-score" class="font-roblox text-4xl font-bold text-emerald-400 my-1">100</div>
+          <div id="prac-final-detail" class="text-xs text-slate-300">5 dari 5 soal benar</div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onclick="startPracticeQuiz()" class="btn-roblox btn-dark px-5 py-3 text-sm">
+            ↻ Ulangi Latihan
+          </button>
+          <button type="button" onclick="enterGarageGame()" class="btn-roblox btn-green px-7 py-3 text-base sm:text-lg animate-pulse-scale">
+            🔧 LANJUT KE BENGKEL →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       HUD IN-GAME (ROBO GARAGE 3D) - TANPA ANALOG
+       ========================================================= -->
+  <div id="hud-game" class="fixed inset-0 z-20 pointer-events-none hidden">
+    <!-- BAR ATAS HUD -->
+    <div class="p-2.5 sm:p-3 flex flex-wrap items-start justify-between gap-2 pr-28 sm:pr-44">
+      <!-- Kiri Atas: Identitas Mekanik & Uang Bengkel -->
+      <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
+        <div class="roblox-card px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2.5 rounded-xl border-2">
+          <span class="text-xl">👷</span>
+          <div>
+            <div id="hud-player-name" class="font-roblox text-xs sm:text-sm font-bold text-white leading-tight">Mekanik</div>
+            <div id="hud-player-class" class="text-[10px] sm:text-xs text-sky-300 font-semibold">Kelas -</div>
+          </div>
+        </div>
+
+        <div class="roblox-card px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2 rounded-xl border-2 border-emerald-500/60">
+          <span class="text-lg">💵</span>
+          <div>
+            <div class="text-[10px] text-slate-400 font-bold uppercase">Kas Bengkel</div>
+            <div id="hud-money" class="font-roblox text-xs sm:text-sm font-bold text-emerald-400">Rp 300.000</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tengah Atas: Kondisi Motor, Kesalahan, Progress & Tombol Menu -->
+      <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
+        <!-- Kondisi Motor -->
+        <div class="roblox-card px-3 py-1.5 rounded-xl border-2 min-w-[120px] sm:min-w-[145px]">
+          <div class="flex justify-between text-[10px] sm:text-xs font-bold mb-1">
+            <span class="text-slate-300">🏍️ Kondisi</span>
+            <span id="hud-condition-text" class="text-amber-300">35%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="hud-condition-bar" class="h-full bg-amber-400 transition-all duration-300" style="width: 35%"></div>
+          </div>
+        </div>
+
+        <!-- Indikator Kesalahan (Maks 3) -->
+        <div class="roblox-card px-3 py-1.5 rounded-xl border-2 border-rose-500/50">
+          <div class="text-[10px] text-slate-300 font-bold text-center mb-0.5">Kesalahan (<span id="hud-mistakes-count">0</span>/3)</div>
+          <div id="hud-hearts" class="flex items-center justify-center gap-1 text-sm sm:text-base">
+            <span>🔧</span><span>🔧</span><span>🔧</span>
+          </div>
+        </div>
+
+        <!-- Progress Soal -->
+        <div class="roblox-card px-3 py-1.5 rounded-xl border-2 border-sky-500/50">
+          <div class="text-[10px] text-slate-300 font-bold">Selesai: <span id="hud-solved-count" class="text-sky-300">0/15</span></div>
+          <div class="w-20 sm:w-24 h-2 bg-slate-800 rounded-full overflow-hidden mt-1">
+            <div id="hud-solved-bar" class="h-full bg-sky-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Tombol Pause / Pengaturan -->
+        <button type="button" id="btn-hud-menu" onclick="togglePauseMenu(true)" class="btn-roblox btn-dark px-3 py-2 text-xs sm:text-sm">
+          ⚙️ Menu
+        </button>
+      </div>
+    </div>
+
+    <!-- CHECKLIST 5 KOMPONEN MOTOR INTERAKTIF (KIRI TENGAH) -->
+    <div class="px-2.5 sm:px-3 mt-1 pointer-events-auto max-w-[215px] sm:max-w-[240px]">
+      <div class="roblox-card p-2.5 rounded-xl border-2 border-sky-500/40">
+        <div class="font-roblox text-xs font-bold text-amber-300 mb-1 flex items-center justify-between">
+          <span>📋 PILIH PART MOTOR</span>
+          <span id="hud-comp-summary" class="text-white">0/5</span>
+        </div>
+        <div class="text-[10px] text-slate-400 mb-1.5">Ketuk part di daftar atau langsung pada motor 3D:</div>
+        <div id="hud-component-list" class="space-y-1 text-[11px] sm:text-xs">
+          <!-- Diisi via JS secara interaktif -->
+        </div>
+      </div>
+    </div>
+
+    <!-- KONTROL ZOOM KAMERA IN-GAME (KANAN TENGAH) -->
+    <div id="hud-zoom-controls" class="fixed right-3 top-1/2 -translate-y-1/2 z-30 flex flex-col gap-2 pointer-events-auto">
+      <button type="button" id="btn-zoom-in" onclick="adjustZoom(-1.4)" title="Zoom In Kamera (Perdekat)"
+        class="btn-roblox btn-dark w-10 h-10 sm:w-11 sm:h-11 text-lg sm:text-xl p-0 border-sky-400/50">
+        +
+      </button>
+      <button type="button" id="btn-zoom-out" onclick="adjustZoom(1.4)" title="Zoom Out Kamera (Perjauh)"
+        class="btn-roblox btn-dark w-10 h-10 sm:w-11 sm:h-11 text-lg sm:text-xl p-0 border-sky-400/50">
+        −
+      </button>
+    </div>
+
+    <!-- BAR TOMBOL INTERAKSI BAGIAN BAWAH LAYAR (GANTI PART & PERBAIKI PART AKTIF) -->
+    <div id="interact-action-wrapper" class="fixed bottom-4 right-4 z-30 flex flex-wrap items-center justify-end gap-2 pointer-events-auto">
+      <button type="button" id="btn-cycle-part" onclick="cycleSelectNextComponent()" title="Ganti Part Target Berikutnya"
+        class="btn-roblox btn-blue px-3.5 py-3 sm:px-4 sm:py-3.5 text-xs sm:text-sm shadow-xl">
+        <span>↻</span>
+        <span>Ganti Part</span>
+      </button>
+      <button type="button" id="btn-interact-primary" onclick="triggerPrimaryInteraction()"
+        class="btn-roblox btn-yellow px-4 py-3 sm:px-5 sm:py-3.5 text-sm sm:text-base shadow-2xl border-slate-950 animate-pulse-scale">
+        <span id="interact-btn-icon" class="text-xl sm:text-2xl">🔧</span>
+        <div class="text-left leading-tight">
+          <div id="interact-btn-sub" class="text-[10px] uppercase font-extrabold tracking-wider text-slate-900/80">
+            Ketuk / Tekan [E]
+          </div>
+          <div id="interact-btn-label" class="font-roblox font-bold text-slate-950">
+            PERBAIKI: RODA DEPAN (0/3)
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <!-- PETUNJUK SINGKAT KONTROL DESKTOP (KIRI BAWAH AGAR TIDAK MENUTUPI MOTOR) -->
+    <div id="hud-controls-hint" class="fixed bottom-3 left-3 z-20 px-3.5 py-1.5 rounded-full bg-slate-950/80 border border-slate-700 text-[10px] sm:text-[11px] text-slate-300 hidden lg:block">
+      <strong>Ketuk Part 3D / Tanda ⚠️</strong>: Pilih & Perbaiki &nbsp;•&nbsp; <strong>WASD / Panah</strong>: Jalan &nbsp;•&nbsp; <strong>Drag</strong>: Putar Kamera &nbsp;•&nbsp; <strong>[E]</strong>: Interaksi
+    </div>
+  </div>
+
+  <!-- LABEL MENGAMBANG 3D DI ATAS KOMPONEN (DAPAT DIKLIK LANGSUNG) -->
+  <div id="floating-tags-container" class="fixed inset-0 pointer-events-none z-18 hidden"></div>
+
+  <!-- =========================================================
+       PANEL PERBAIKAN KOMPONEN (SOAL MATEMATIKA IN-GAME)
+       ========================================================= -->
+  <div id="modal-repair" class="screen-layer modal-layer items-center justify-center bg-slate-950/65 backdrop-blur-[2px]">
+    <div class="roblox-card max-w-2xl w-full p-4 sm:p-6 my-auto border-sky-400">
+      <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-slate-700">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="repair-comp-badge" class="px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 font-roblox font-bold text-xs uppercase">
+              KOMPONEN
+            </span>
+            <span id="repair-step-badge" class="px-2.5 py-0.5 rounded-md bg-sky-500/20 border border-sky-400 text-sky-300 font-bold text-xs">
+              Tahap Perbaikan 1 / 3
+            </span>
+          </div>
+          <h3 id="repair-comp-title" class="font-roblox text-xl sm:text-2xl font-bold text-white mt-1">
+            Perbaikan Komponen
+          </h3>
+          <p id="repair-comp-status" class="text-xs text-rose-300 font-medium">
+            Status: Baut penyangga bergeser dari titik kalibrasi!
+          </p>
+        </div>
+        <button type="button" onclick="closeRepairModal()" class="btn-roblox btn-dark px-3 py-1.5 text-xs">
+          ✕ Tutup
+        </button>
+      </div>
+
+      <!-- Soal Matematika Komponen -->
+      <div class="p-3.5 sm:p-4 rounded-xl bg-slate-800/95 border-2 border-slate-600 mb-3">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1">
+          📐 Kalibrasi Translasi Diperlukan:
+        </div>
+        <p id="repair-question-text" class="text-white text-sm sm:text-base font-semibold leading-relaxed"></p>
+      </div>
+
+      <!-- Pilihan Jawaban A - E -->
+      <div id="repair-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3"></div>
+
+      <!-- Pembahasan / Hasil Kalibrasi -->
+      <div id="repair-feedback-box" class="hidden p-3.5 rounded-xl border-2 mb-3 text-xs sm:text-sm">
+        <div id="repair-feedback-title" class="font-roblox font-bold text-base mb-1"></div>
+        <p id="repair-feedback-text" class="text-slate-100 leading-relaxed"></p>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div class="text-xs text-slate-400">
+          Kesalahan Bengkel: <strong id="repair-mistakes-inline" class="text-rose-400">0/3</strong>
+        </div>
+        <button type="button" id="btn-repair-continue" onclick="handleRepairContinue()" class="hidden btn-roblox btn-green px-5 py-2.5 text-sm sm:text-base">
+          Lanjutkan →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LAYAR ENDING: KEMENANGAN (VICTORY)
+       ========================================================= -->
+  <div id="screen-victory" class="screen-layer items-center justify-center bg-slate-950/80 backdrop-blur-sm z-40">
+    <div class="roblox-card max-w-xl w-full p-6 sm:p-7 text-center border-emerald-400 my-auto">
+      <div class="w-20 h-20 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-4xl mx-auto mb-3 border-4 border-emerald-200 shadow-lg animate-bounce">
+        🏍️
+      </div>
+      <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-bold uppercase mb-1">
+        Misi Bengkel Berhasil!
+      </div>
+      <h2 class="font-roblox text-2xl sm:text-4xl font-bold text-white mb-2">
+        MOTOR BERHASIL DIPERBAIKI!
+      </h2>
+      <p id="victory-customer-msg" class="text-slate-200 text-sm mb-5">
+        Mesin menyala halus dan lampu depan bersinar terang! Pelanggan sangat puas dengan ketelitian translasi mekanikmu.
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 text-left mb-5">
+        <div class="p-3 rounded-xl bg-slate-800/90 border border-slate-700">
+          <div class="text-xs text-slate-400">Upah Servis Dasar</div>
+          <div id="vic-base-pay" class="font-roblox text-lg font-bold text-white">Rp 250.000</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-800/90 border border-amber-500/50">
+          <div class="text-xs text-amber-300">Bonus Tip Pelanggan</div>
+          <div id="vic-tip-pay" class="font-roblox text-lg font-bold text-amber-400">+ Rp 150.000</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-800/90 border border-rose-500/40">
+          <div class="text-xs text-slate-400">Potongan Kerusakan</div>
+          <div id="vic-penalty-pay" class="font-roblox text-lg font-bold text-rose-400">- Rp 0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-950/80 border-2 border-emerald-400">
+          <div class="text-xs text-emerald-300 font-bold">Total Kas Bengkel</div>
+          <div id="vic-total-money" class="font-roblox text-xl font-bold text-emerald-400">Rp 700.000</div>
+        </div>
+      </div>
+
+      <button type="button" onclick="openReflectionScreen()" class="btn-roblox btn-green px-7 py-3.5 text-base sm:text-lg w-full">
+        📝 LANJUT KE REFLEKSI PEMBELAJARAN →
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LAYAR ENDING: GAME OVER (BENGKEL BANGKRUT)
+       ========================================================= -->
+  <div id="screen-gameover" class="screen-layer items-center justify-center bg-slate-950/85 backdrop-blur-sm z-40">
+    <div class="roblox-card max-w-xl w-full p-6 sm:p-7 text-center border-rose-500 my-auto">
+      <div class="w-20 h-20 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-4xl mx-auto mb-3 border-4 border-rose-300 shadow-lg">
+        💥
+      </div>
+      <div class="inline-block px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400 text-rose-300 text-xs font-bold uppercase mb-1">
+        3 Kali Kesalahan Kalibrasi
+      </div>
+      <h2 class="font-roblox text-2xl sm:text-4xl font-bold text-rose-400 mb-2">
+        GAME OVER • BENGKEL BANGKRUT
+      </h2>
+      <p class="text-slate-300 text-sm mb-5">
+        Terlalu banyak kesalahan perhitungan translasi membuat komponen motor rusak parah! Pelanggan kecewa dan meminta ganti rugi penuh hingga kas bengkel habis.
+      </p>
+
+      <div class="p-4 rounded-xl bg-slate-900 border border-rose-500/40 mb-6 flex items-center justify-around">
+        <div>
+          <div class="text-xs text-slate-400">Ganti Rugi Pelanggan</div>
+          <div class="font-roblox text-lg font-bold text-rose-400">- Rp 300.000</div>
+        </div>
+        <div class="h-8 w-px bg-slate-700"></div>
+        <div>
+          <div class="text-xs text-slate-400">Sisa Kas Bengkel</div>
+          <div id="go-total-money" class="font-roblox text-xl font-bold text-white">Rp 0</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button type="button" onclick="restartGarageMission()" class="btn-roblox btn-yellow px-5 py-3 text-sm sm:text-base">
+          ↻ COBA LAGI
+        </button>
+        <button type="button" onclick="openReflectionScreen()" class="btn-roblox btn-blue px-5 py-3 text-sm sm:text-base">
+          📝 REFLEKSI PEMBELAJARAN
+        </button>
+        <button type="button" onclick="goToScreen('screen-home')" class="btn-roblox btn-dark px-5 py-3 text-sm sm:text-base">
+          🏠 KEMBALI KE HOME
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       HALAMAN 6: REFLEKSI PEMBELAJARAN
+       ========================================================= -->
+  <div id="screen-reflection" class="screen-layer items-center justify-center bg-slate-950/90 backdrop-blur-md z-50">
+    <div class="roblox-card max-w-4xl w-full p-5 sm:p-7 my-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-700">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Evaluasi & Laporan Belajar</span>
+          <h2 class="font-roblox text-2xl sm:text-3xl font-bold text-white">REFLEKSI PEMBELAJARAN</h2>
+        </div>
+        <span id="ref-status-badge" class="px-3.5 py-1.5 rounded-xl font-roblox font-bold text-sm"></span>
+      </div>
+
+      <!-- Ringkasan Statistik Pemain -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5 text-xs sm:text-sm">
+        <div class="p-3 rounded-xl bg-slate-800/90 border border-slate-700">
+          <div class="text-slate-400 text-[11px]">Mekanik / Kelas</div>
+          <div id="ref-identity" class="font-bold text-white truncate">-</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-800/90 border border-slate-700">
+          <div class="text-slate-400 text-[11px]">Skor Latihan Awal</div>
+          <div id="ref-practice-score" class="font-roblox font-bold text-sky-400 text-base">0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-800/90 border border-slate-700">
+          <div class="text-slate-400 text-[11px]">Soal Bengkel (Benar / Salah)</div>
+          <div class="font-roblox font-bold text-base">
+            <span id="ref-correct-count" class="text-emerald-400">0</span> / <span id="ref-wrong-count" class="text-rose-400">0</span>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-800/90 border border-slate-700">
+          <div class="text-slate-400 text-[11px]">Komponen & Kas Akhir</div>
+          <div class="font-roblox font-bold text-amber-300 text-sm">
+            <span id="ref-comp-count">0/5</span> • <span id="ref-money">Rp 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Pertanyaan Refleksi Interaktif -->
+      <div class="space-y-3 max-h-[46vh] overflow-y-auto pr-1 mb-5">
+        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+          <label class="block text-xs sm:text-sm font-bold text-sky-300 mb-1.5">1. Apa yang kamu pahami tentang translasi?</label>
+          <select id="ref-q1" class="w-full p-2.5 rounded-lg bg-slate-900 border border-slate-600 text-white text-xs sm:text-sm">
+            <option value="Pergeseran titik atau bangun dengan jarak dan arah tertentu tanpa mengubah bentuk dan ukuran.">Pergeseran titik atau bangun dengan jarak dan arah tertentu tanpa mengubah bentuk dan ukuran.</option>
+            <option value="Perputaran titik terhadap titik pusat tertentu dengan sudut tertentu.">Perputaran titik terhadap titik pusat tertentu dengan sudut tertentu.</option>
+            <option value="Pencerminan suatu bangun terhadap garis sumbu simetri.">Pencerminan suatu bangun terhadap garis sumbu simetri.</option>
+          </select>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+          <label class="block text-xs sm:text-sm font-bold text-sky-300 mb-1.5">2. Bagaimana cara menentukan koordinat bayangan suatu titik A(x, y) oleh T(a, b)?</label>
+          <select id="ref-q2" class="w-full p-2.5 rounded-lg bg-slate-900 border border-slate-600 text-white text-xs sm:text-sm">
+            <option value="Menjumlahkan koordinat asal dengan komponen vektor translasi: A'(x + a, y + b).">Menjumlahkan koordinat asal dengan komponen vektor translasi: A'(x + a, y + b).</option>
+            <option value="Mengalikan koordinat asal dengan komponen vektor: A'(x · a, y · b).">Mengalikan koordinat asal dengan komponen vektor: A'(x · a, y · b).</option>
+            <option value="Menukar posisi x dan y menjadi A'(y, x).">Menukar posisi x dan y menjadi A'(y, x).</option>
+          </select>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+          <label class="block text-xs sm:text-sm font-bold text-sky-300 mb-1.5">3. Apa yang terjadi jika nilai komponen vektor translasi bernilai negatif?</label>
+          <select id="ref-q3" class="w-full p-2.5 rounded-lg bg-slate-900 border border-slate-600 text-white text-xs sm:text-sm">
+            <option value="Titik bergeser ke arah kiri (jika a negatif) atau ke arah bawah (jika b negatif).">Titik bergeser ke arah kiri (jika a negatif) atau ke arah bawah (jika b negatif).</option>
+            <option value="Titik bergeser ke arah kanan dan ke atas.">Titik bergeser ke arah kanan dan ke atas.</option>
+            <option value="Titik tidak mengalami perpindahan posisi.">Titik tidak mengalami perpindahan posisi.</option>
+          </select>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+          <label class="block text-xs sm:text-sm font-bold text-sky-300 mb-1.5">4. Bagian soal mana yang paling menantang menurutmu?</label>
+          <input id="ref-q4" type="text" placeholder="Contoh: Menentukan vektor translasi jika diketahui titik asal dan bayangan..."
+            class="w-full p-2.5 rounded-lg bg-slate-900 border border-slate-600 text-white text-xs sm:text-sm focus:border-sky-400 focus:outline-none" />
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+          <label class="block text-xs sm:text-sm font-bold text-sky-300 mb-1.5">5. Apakah game Robo Garage membantu memahami materi translasi?</label>
+          <div class="flex flex-wrap gap-2">
+            <label class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-xs cursor-pointer">
+              <input type="radio" name="ref-q5" value="Sangat Membantu & Seru" checked /> Sangat Membantu & Seru
+            </label>
+            <label class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-xs cursor-pointer">
+              <input type="radio" name="ref-q5" value="Cukup Membantu" /> Cukup Membantu
+            </label>
+            <label class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-xs cursor-pointer">
+              <input type="radio" name="ref-q5" value="Perlu Latihan Lagi" /> Perlu Latihan Lagi
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifikasi Simpan Refleksi -->
+      <div id="ref-saved-banner" class="hidden p-3 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs sm:text-sm font-semibold mb-4 text-center">
+        ✅ Refleksi pembelajaran berhasil disimpan! Terima kasih telah belajar dan bermain di Robo Garage.
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="saveReflectionFeedback()" class="btn-roblox btn-yellow px-5 py-2.5 text-sm">
+          💾 Simpan Jawaban Refleksi
+        </button>
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" onclick="restartGarageMission()" class="btn-roblox btn-green px-5 py-2.5 text-sm sm:text-base">
+            ↻ MAIN LAGI
+          </button>
+          <button type="button" onclick="goToScreen('screen-home')" class="btn-roblox btn-dark px-5 py-2.5 text-sm sm:text-base">
+            🏠 KEMBALI KE HOME
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL PETUNJUK BERMAIN
+       ========================================================= -->
+  <div id="modal-guide" class="screen-layer modal-layer items-center justify-center bg-slate-950/80 backdrop-blur-sm">
+    <div class="roblox-card max-w-xl w-full p-6 my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-roblox text-2xl font-bold text-sky-400">📖 PETUNJUK PERMAINAN</h2>
+        <button type="button" onclick="closeModal('modal-guide')" class="btn-roblox btn-dark px-3 py-1 text-sm">✕</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-200 max-h-[65vh] overflow-y-auto pr-1">
+        <div class="p-3 rounded-xl bg-slate-800/90 border border-slate-700">
+          <h3 class="font-roblox font-bold text-amber-300 mb-1">🎯 Tugas Utama Mekanik</h3>
+          <p>Pelajari materi translasi, kerjakan 5 soal pemanasan, lalu perbaiki <strong>5 komponen motor</strong> di bengkel 3D (Roda Depan, Roda Belakang, Setang, Mesin, dan Lampu Depan). Setiap komponen memerlukan <strong>3 kali kalibrasi translasi</strong> (total 15 soal).</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-800/90 border border-slate-700">
+          <h3 class="font-roblox font-bold text-emerald-400 mb-1">👆 Interaksi Langsung Pada Part (HP & PC)</h3>
+          <ul class="space-y-1">
+            <li>• <strong>Klik / Ketuk Part 3D atau Tanda ⚠️ Mengambang</strong>: Ketuk langsung komponen motor yang memiliki tanda peringatan mengambang di atasnya untuk memulai kalibrasi.</li>
+            <li>• <strong>Tombol Interaksi (Kanan Bawah) & Daftar Part (Kiri)</strong>: Tekan tombol kuning <strong>PERBAIKI: [NAMA PART]</strong> di pojok kanan bawah atau pilih part dari checklist kiri.</li>
+            <li>• <strong>Geser Layar / Drag Mouse</strong>: Memutar sudut pandang kamera 3D secara bebas, dan gunakan cubit layar / scroll / tombol <strong>+ / −</strong> untuk Zoom.</li>
+          </ul>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-800/90 border border-slate-700">
+          <h3 class="font-roblox font-bold text-sky-400 mb-1">⌨️ Pintasan Keyboard Tambahan (PC)</h3>
+          <ul class="space-y-1">
+            <li>• <strong>W, A, S, D</strong> atau <strong>Tombol Panah</strong>: Menggerakkan karakter mekanik mengelilingi motor.</li>
+            <li>• <strong>E / Spasi</strong>: Membuka kalibrasi pada part yang sedang ditargetkan.</li>
+            <li>• <strong>ESC</strong>: Membuka menu jeda / pengaturan.</li>
+          </ul>
+        </div>
+        <div class="p-3 rounded-xl bg-rose-950/50 border border-rose-500/40">
+          <h3 class="font-roblox font-bold text-rose-400 mb-1">⚠️ Sistem Kesalahan & Tip</h3>
+          <p>Batas maksimal kesalahan adalah <strong>3 kali</strong>. Jika salah 3 kali, motor rusak parah dan bengkel bangkrut. Selesaikan semua komponen dengan sedikit kesalahan untuk meraih <strong>Bonus Tip Pelanggan</strong>!</p>
+        </div>
+      </div>
+      <div class="mt-5 text-right">
+        <button type="button" onclick="closeModal('modal-guide')" class="btn-roblox btn-blue px-6 py-2.5 text-sm">Mengerti!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL PENGATURAN & MENU JEDA (PAUSE)
+       ========================================================= -->
+  <div id="modal-settings" class="screen-layer modal-layer items-center justify-center bg-slate-950/80 backdrop-blur-sm">
+    <div class="roblox-card max-w-md w-full p-6 my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-roblox text-2xl font-bold text-white">⚙️ PENGATURAN BENGKEL</h2>
+        <button type="button" onclick="closeModal('modal-settings')" class="btn-roblox btn-dark px-3 py-1 text-sm">✕</button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div>
+          <div class="flex justify-between font-bold mb-1">
+            <span>🎵 Volume Musik Latar</span>
+            <span id="label-bgm-vol" class="text-sky-400">40%</span>
+          </div>
+          <input id="slider-bgm" type="range" min="0" max="100" value="40"
+            oninput="updateAudioSettings()" class="w-full accent-sky-400 cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between font-bold mb-1">
+            <span>🔊 Volume Efek Suara (SFX)</span>
+            <span id="label-sfx-vol" class="text-emerald-400">75%</span>
+          </div>
+          <input id="slider-sfx" type="range" min="0" max="100" value="75"
+            oninput="updateAudioSettings()" class="w-full accent-emerald-400 cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between font-bold mb-1">
+            <span>🎥 Sensitivitas Kamera</span>
+            <span id="label-cam-sens" class="text-amber-300">1.0x</span>
+          </div>
+          <input id="slider-sens" type="range" min="4" max="20" value="10"
+            oninput="updateCameraSensitivity()" class="w-full accent-amber-400 cursor-pointer" />
+        </div>
+      </div>
+
+      <div id="pause-extra-actions" class="hidden mt-5 pt-4 border-t border-slate-700 space-y-2.5">
+        <button type="button" onclick="restartGarageMission(); closeModal('modal-settings');" class="btn-roblox btn-yellow w-full py-2.5 text-sm">
+          ↻ Ulangi Misi Bengkel dari Awal
+        </button>
+        <button type="button" onclick="exitToHomeCleanly();" class="btn-roblox btn-red w-full py-2.5 text-sm">
+          🏠 Keluar ke Home Page
+        </button>
+      </div>
+
+      <div class="mt-5">
+        <button type="button" onclick="closeModal('modal-settings')" class="btn-roblox btn-green w-full py-2.5 text-base">
+          Simpan & Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT LENGKAP: AUDIO, MATERI, SOAL, 3D THREE.JS, RAYCASTER
+       ========================================================= -->
+  <script>
+    /* Konstanta Batas Zoom Kamera Aman agar Tidak Menembus Objek atau Dinding Bengkel */
+    const CAMERA_ZOOM_CONFIG = {
+      MIN_ZOOM: 4.5,
+      MAX_ZOOM: 13.5,
+      DEFAULT_ZOOM: 7.5,
+      INSPECT_MIN_ZOOM: 2.8,
+      INSPECT_MAX_ZOOM: 5.5,
+      DEFAULT_INSPECT_ZOOM: 3.4
+    };
+
+    function clampCameraZoom(value, isInspecting = false) {
+      const minZ = isInspecting ? CAMERA_ZOOM_CONFIG.INSPECT_MIN_ZOOM : CAMERA_ZOOM_CONFIG.MIN_ZOOM;
+      const maxZ = isInspecting ? CAMERA_ZOOM_CONFIG.INSPECT_MAX_ZOOM : CAMERA_ZOOM_CONFIG.MAX_ZOOM;
+      return Math.max(minZ, Math.min(maxZ, value));
+    }
+
+    function adjustZoom(delta) {
+      AudioEngine.playClick();
+      const isInspecting = Boolean(GameState.camTargetOverride);
+      if (isInspecting) {
+        GameState.inspectZoom = clampCameraZoom(GameState.inspectZoom + delta, true);
+      } else {
+        GameState.targetCamDistance = clampCameraZoom(GameState.targetCamDistance + delta, false);
+      }
+    }
+
+    /* =====================================================================
+       1. WEB AUDIO API ENGINE (MUSIK LATAR CERIA & EFEK SUARA)
+       ===================================================================== */
+    const AudioEngine = {
+      ctx: null,
+      isMuted: false,
+      bgmVolume: 0.4,
+      sfxVolume: 0.75,
+      bgmTimer: null,
+      stepIndex: 0,
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      toggleMute() {
+        this.init();
+        this.isMuted = !this.isMuted;
+        document.getElementById('icon-mute').textContent = this.isMuted ? '🔇' : '🔊';
+      },
+
+      playTone(freq, type = 'sine', duration = 0.15, vol = 0.2, delay = 0) {
+        if (this.isMuted) return;
+        this.init();
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        const finalVol = Math.max(0.0001, vol * this.sfxVolume);
+        gain.gain.setValueAtTime(finalVol, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      },
+
+      playClick() {
+        this.playTone(580, 'triangle', 0.07, 0.22);
+      },
+
+      playSelectPart() {
+        this.playTone(660, 'sine', 0.08, 0.24, 0);
+        this.playTone(880, 'sine', 0.1, 0.24, 0.06);
+      },
+
+      playCorrect() {
+        this.playTone(523.25, 'triangle', 0.12, 0.3, 0);      // C5
+        this.playTone(659.25, 'triangle', 0.12, 0.3, 0.09);   // E5
+        this.playTone(783.99, 'triangle', 0.22, 0.35, 0.18);  // G5
+        this.playTone(1046.5, 'sine', 0.3, 0.3, 0.28);        // C6
+      },
+
+      playWrong() {
+        this.playTone(220, 'sawtooth', 0.18, 0.28, 0);
+        this.playTone(165, 'sawtooth', 0.28, 0.3, 0.14);
+      },
+
+      playWrench() {
+        this.playTone(880, 'square', 0.05, 0.15, 0);
+        this.playTone(1174, 'square', 0.07, 0.15, 0.07);
+      },
+
+      playEngineStart() {
+        if (this.isMuted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(65, now);
+        osc.frequency.linearRampToValueAtTime(145, now + 0.45);
+        osc.frequency.linearRampToValueAtTime(95, now + 0.9);
+        osc.frequency.linearRampToValueAtTime(135, now + 1.4);
+
+        gain.gain.setValueAtTime(0.22 * this.sfxVolume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.55);
+      },
+
+      startBGM() {
+        if (this.bgmTimer) return;
+        const melody = [
+          261.63, 329.63, 392.00, 329.63,
+          293.66, 349.23, 440.00, 349.23,
+          329.63, 392.00, 493.88, 392.00,
+          261.63, 392.00, 523.25, 392.00
+        ];
+        this.bgmTimer = setInterval(() => {
+          if (this.isMuted || this.bgmVolume <= 0.01) return;
+          if (!this.ctx || this.ctx.state !== 'running') return;
+          const note = melody[this.stepIndex % melody.length];
+          this.stepIndex++;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(note, now);
+          const v = 0.07 * this.bgmVolume;
+          gain.gain.setValueAtTime(Math.max(0.0001, v), now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        }, 340);
+      }
+    };
+
+    function updateAudioSettings() {
+      const bgmVal = parseInt(document.getElementById('slider-bgm').value, 10);
+      const sfxVal = parseInt(document.getElementById('slider-sfx').value, 10);
+      AudioEngine.bgmVolume = bgmVal / 100;
+      AudioEngine.sfxVolume = sfxVal / 100;
+      document.getElementById('label-bgm-vol').textContent = bgmVal + '%';
+      document.getElementById('label-sfx-vol').textContent = sfxVal + '%';
+    }
+
+    function updateCameraSensitivity() {
+      const val = parseInt(document.getElementById('slider-sens').value, 10);
+      GameState.cameraSensitivity = val / 10;
+      document.getElementById('label-cam-sens').textContent = (val / 10).toFixed(1) + 'x';
+    }
+
+    /* =====================================================================
+       2. BANK SOAL MATEMATIKA TRANSLASI (5 SOAL LATIHAN + 15 SOAL BENGKEL)
+       ===================================================================== */
+    const PRACTICE_QUESTIONS = [
+      {
+        q: "Titik P(3, 4) ditranslasikan oleh T(2, 5). Koordinat bayangan titik P' adalah...",
+        options: ["P'(5, 9)", "P'(1, -1)", "P'(6, 20)", "P'(5, -1)", "P'(9, 5)"],
+        answer: 0,
+        exp: "P'(x + a, y + b) = P'(3 + 2, 4 + 5) = P'(5, 9)."
+      },
+      {
+        q: "Titik Q(-4, 6) mengalami translasi T(7, -3). Tentukan koordinat bayangan Q'!",
+        options: ["Q'(11, 9)", "Q'(3, 3)", "Q'(-11, 3)", "Q'(3, 9)", "Q'(-3, -3)"],
+        answer: 1,
+        exp: "Q'(-4 + 7, 6 + (-3)) = Q'(3, 3)."
+      },
+      {
+        q: "Titik R(2, -5) ditranslasikan menjadi R'(6, -1). Vektor translasi T(a, b) yang memindahkannya adalah...",
+        options: ["T(8, -6)", "T(-4, -4)", "T(4, 4)", "T(4, -6)", "T(-4, 4)"],
+        answer: 2,
+        exp: "a = x' - x = 6 - 2 = 4, dan b = y' - y = -1 - (-5) = 4. Jadi T(4, 4)."
+      },
+      {
+        q: "Sebuah drone berada di koordinat (1, 2), lalu bergeser 4 satuan ke kiri dan 3 satuan ke atas. Posisi drone sekarang adalah...",
+        options: ["(5, 5)", "(-3, -1)", "(5, -1)", "(-3, 5)", "(4, 5)"],
+        answer: 3,
+        exp: "4 satuan ke kiri berarti a = -4, dan 3 satuan ke atas berarti b = +3. Maka (1 - 4, 2 + 3) = (-3, 5)."
+      },
+      {
+        q: "Jika bayangan titik K oleh translasi T(-2, 4) adalah K'(5, 1), maka koordinat titik asal K adalah...",
+        options: ["K(3, 5)", "K(7, -3)", "K(-7, 3)", "K(7, 5)", "K(3, -3)"],
+        answer: 1,
+        exp: "x = x' - a = 5 - (-2) = 7, dan y = y' - b = 1 - 4 = -3. Jadi K(7, -3)."
+      }
+    ];
+
+    // 5 Komponen Motor, masing-masing 3 soal unik (Total 15 soal unik)
+    const COMPONENTS_DATA = [
+      {
+        id: "front_wheel",
+        name: "Roda Depan",
+        icon: "🛞",
+        standPos: { x: 1.4, z: 1.55 },
+        problemDesc: "As roda depan miring! Kalibrasi posisi titik pusat velg agar sejajar suspensi.",
+        questions: [
+          {
+            q: "Titik pusat roda depan A(2, 3) mengalami translasi T(3, 2). Tentukan koordinat bayangan A'!",
+            options: ["A'(5, 5)", "A'(-1, 1)", "A'(6, 6)", "A'(5, 1)", "A'(1, 5)"],
+            answer: 0,
+            exp: "A'(2 + 3, 3 + 2) = A'(5, 5)."
+          },
+          {
+            q: "Baut cakram depan di titik P(-3, 5) digeser oleh T(6, -2). Koordinat posisi barunya P' adalah...",
+            options: ["P'(-9, 7)", "P'(3, 7)", "P'(3, 3)", "P'(-3, 3)", "P'(9, 3)"],
+            answer: 2,
+            exp: "P'(-3 + 6, 5 + (-2)) = P'(3, 3)."
+          },
+          {
+            q: "Kaliper rem depan bergeser dari M(4, -1) ke posisi tepat M'(1, 3). Tentukan vektor translasinya!",
+            options: ["T(3, -4)", "T(-3, 4)", "T(5, 2)", "T(-3, 2)", "T(3, 4)"],
+            answer: 1,
+            exp: "T = (1 - 4, 3 - (-1)) = T(-3, 4)."
+          }
+        ]
+      },
+      {
+        id: "rear_wheel",
+        name: "Roda Belakang",
+        icon: "⚙️",
+        standPos: { x: -1.35, z: 1.55 },
+        problemDesc: "Rantai dan gir belakang kendur! Geser posisi poros roda belakang sesuai vektor.",
+        questions: [
+          {
+            q: "Titik poros roda belakang B(-2, 4) ditranslasikan menjadi B'(3, 1). Tentukan vektor translasinya!",
+            options: ["T(1, 5)", "T(-5, 3)", "T(5, -3)", "T(5, 3)", "T(-5, -3)"],
+            answer: 2,
+            exp: "a = 3 - (-2) = 5 dan b = 1 - 4 = -3. Jadi vektornya T(5, -3)."
+          },
+          {
+            q: "Setelan rantai di titik R(0, -4) digeser 5 satuan ke kanan dan 6 satuan ke atas. Koordinat R' adalah...",
+            options: ["R'(5, 2)", "R'(-5, 2)", "R'(5, -10)", "R'(6, 1)", "R'(-5, -10)"],
+            answer: 0,
+            exp: "T(5, 6) menggeser R(0, -4) menjadi R'(0 + 5, -4 + 6) = R'(5, 2)."
+          },
+          {
+            q: "Setelah ditranslasikan oleh T(-4, -3), titik gir S berada di S'(2, -1). Tentukan koordinat awal S!",
+            options: ["S(-2, -4)", "S(6, 2)", "S(6, -4)", "S(-2, 2)", "S(2, 6)"],
+            answer: 1,
+            exp: "S(2 - (-4), -1 - (-3)) = S(6, 2)."
+          }
+        ]
+      },
+      {
+        id: "handlebar",
+        name: "Setang",
+        icon: "🕹️",
+        standPos: { x: 0.95, z: 1.5 },
+        problemDesc: "Kemudi setang tidak simetris! Luruskan titik kemudi kiri dan kanan.",
+        questions: [
+          {
+            q: "Titik ujung setang C(5, -2) ditranslasikan oleh T(-3, 4). Tentukan koordinat bayangannya C'!",
+            options: ["C'(8, -6)", "C'(2, -6)", "C'(-2, 2)", "C'(2, 2)", "C'(8, 2)"],
+            answer: 3,
+            exp: "C'(5 + (-3), -2 + 4) = C'(2, 2)."
+          },
+          {
+            q: "Tuas rem di titik K(-4, -3) digeser ke kiri 2 satuan dan ke bawah 5 satuan. Posisi barunya K' adalah...",
+            options: ["K'(-2, 2)", "K'(-6, -8)", "K'(-6, 2)", "K'(-2, -8)", "K'(6, 8)"],
+            answer: 1,
+            exp: "Kiri 2 (-2) dan bawah 5 (-5): K'(-4 - 2, -3 - 5) = K'(-6, -8)."
+          },
+          {
+            q: "Spion motor digeser oleh T1(2, 3) lalu dilanjutkan T2(-1, 2). Jika posisi awal L(1, 1), posisi akhirnya L'' adalah...",
+            options: ["L''(2, 6)", "L''(4, 6)", "L''(2, 2)", "L''(0, 6)", "L''(3, 5)"],
+            answer: 0,
+            exp: "Translasi total T = (2 + (-1), 3 + 2) = T(1, 5). Maka L''(1 + 1, 1 + 5) = L''(2, 6)."
+          }
+        ]
+      },
+      {
+        id: "engine",
+        name: "Mesin",
+        icon: "🔩",
+        standPos: { x: 0.08, z: 1.48 },
+        problemDesc: "Dudukan piston dan blok mesin meleset! Sesuaikan koordinat ruang bakar.",
+        questions: [
+          {
+            q: "Titik dudukan mesin D(-3, -2) mengalami translasi T(5, 3). Tentukan koordinat D'!",
+            options: ["D'(-8, -5)", "D'(2, -1)", "D'(2, 1)", "D'(-2, 1)", "D'(8, 1)"],
+            answer: 2,
+            exp: "D'(-3 + 5, -2 + 3) = D'(2, 1)."
+          },
+          {
+            q: "Titik injektor bahan bakar G(7, 4) ditranslasikan menjadi G'(2, -1). Vektor translasinya adalah...",
+            options: ["T(5, 5)", "T(-5, 5)", "T(-5, -5)", "T(9, 3)", "T(5, -5)"],
+            answer: 2,
+            exp: "a = 2 - 7 = -5 dan b = -1 - 4 = -5. Jadi T(-5, -5)."
+          },
+          {
+            q: "Katup mesin di titik V(x, y) ditranslasikan oleh T(3, -4) menghasilkan bayangan V'(1, 2). Koordinat asal V adalah...",
+            options: ["V(4, -2)", "V(-2, 6)", "V(-2, -2)", "V(4, 6)", "V(2, -6)"],
+            answer: 1,
+            exp: "x = 1 - 3 = -2 dan y = 2 - (-4) = 6. Jadi V(-2, 6)."
+          }
+        ]
+      },
+      {
+        id: "headlight",
+        name: "Lampu Depan",
+        icon: "💡",
+        standPos: { x: 1.55, z: 1.35 },
+        problemDesc: "Arah sorot lampu depan terlalu tinggi dan melenceng! Kalibrasi fokus cahaya.",
+        questions: [
+          {
+            q: "Titik fokus lampu E(4, 5) ditranslasikan menjadi E'(1, 7). Tentukan vektor translasinya!",
+            options: ["T(3, -2)", "T(-3, -2)", "T(-3, 2)", "T(5, 12)", "T(3, 2)"],
+            answer: 2,
+            exp: "a = 1 - 4 = -3 dan b = 7 - 5 = 2. Jadi T(-3, 2)."
+          },
+          {
+            q: "Titik sorot cahaya di jalan berada di H(-1, 6), lalu digeser oleh T(4, -6). Koordinat bayangan H' adalah...",
+            options: ["H'(3, 0)", "H'(-5, 0)", "H'(3, 12)", "H'(0, 3)", "H'(-5, 12)"],
+            answer: 0,
+            exp: "H'(-1 + 4, 6 + (-6)) = H'(3, 0)."
+          },
+          {
+            q: "Reflektor lampu di titik F(-2, -3) digeser 6 satuan ke kanan dan 4 satuan ke atas. Koordinat bayangan F' adalah...",
+            options: ["F'(-8, 1)", "F'(4, -7)", "F'(4, 1)", "F'(2, 1)", "F'(-8, -7)"],
+            answer: 2,
+            exp: "F'(-2 + 6, -3 + 4) = F'(4, 1)."
+          }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       3. STATE PERMAINAN GLOBAL
+       ===================================================================== */
+    const GameState = {
+      currentScreen: 'screen-orientation',
+      playerName: 'Mekanik',
+      playerClass: 'IX',
+      practiceIndex: 0,
+      practiceScore: 0,
+      practiceCorrect: 0,
+      practiceAnswered: false,
+
+      // State Misi Bengkel
+      money: 300000,
+      mistakes: 0,
+      maxMistakes: 3,
+      correctAnswers: 0,
+      wrongAnswers: 0,
+      componentProgress: [0, 0, 0, 0, 0], // 0..3 soal selesai per komponen
+      activeCompIndex: null,
+      selectedCompIndex: null, // Part yang dipilih lewat klik 3D / label / checklist / Ganti Part
+      nearestCompIndex: null,
+      hoveredCompIndex: null,
+      walkTargetPos: null,     // Target posisi berjalan otomatis saat part dipilih
+      autoOpenAfterWalk: false,
+      isRepairModalOpen: false,
+      isPaused: false,
+      gameResult: null, // 'WIN' | 'LOSE'
+
+      // Demo Cartesian di Materi
+      demoA: 4,
+      demoB: -2,
+
+      // Kamera & Kontrol
+      cameraSensitivity: 1.0,
+      camYaw: 0.65,
+      camPitch: 0.35,
+      camDistance: CAMERA_ZOOM_CONFIG.DEFAULT_ZOOM,
+      targetCamDistance: CAMERA_ZOOM_CONFIG.DEFAULT_ZOOM,
+      inspectZoom: CAMERA_ZOOM_CONFIG.DEFAULT_INSPECT_ZOOM,
+      camTargetOverride: null,
+      keys: {}
+    };
+
+    /* =====================================================================
+       4. NAVIGASI HALAMAN, FULLSCREEN & ORIENTASI
+       ========================================================= */
+    function toggleFullscreen() {
+      AudioEngine.playClick();
+      const docEl = document.documentElement;
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      try {
+        if (!isFs) {
+          if (docEl.requestFullscreen) {
+            const p = docEl.requestFullscreen();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } else if (docEl.webkitRequestFullscreen) {
+            docEl.webkitRequestFullscreen();
+          }
+        } else {
+          if (document.exitFullscreen) {
+            const p = document.exitFullscreen();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        }
+      } catch (_) {
+        // Abaikan jika dibatasi oleh iframe sandbox
+      }
+    }
+
+    async function requestLandscapeAndFullscreen() {
+      AudioEngine.playClick();
+      try {
+        const docEl = document.documentElement;
+        if (!document.fullscreenElement && docEl.requestFullscreen) {
+          await docEl.requestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape');
+        }
+      } catch (err) {
+        // Fallback aman jika browser membatasi orientation.lock
+      }
+    }
+
+    function enterHomeFromOrientation() {
+      AudioEngine.init();
+      AudioEngine.playClick();
+      AudioEngine.startBGM();
+      document.getElementById('portrait-warning').classList.add('enable-auto-portrait');
+      goToScreen('screen-home');
+    }
+
+    function goToScreen(screenId) {
+      AudioEngine.playClick();
+      // Bersihkan status modal/jeda/fokus komponen saat berpindah layar utama
+      GameState.isRepairModalOpen = false;
+      GameState.isPaused = false;
+      GameState.activeCompIndex = null;
+      GameState.camTargetOverride = null;
+      document.getElementById('modal-repair').classList.remove('active');
+      document.getElementById('modal-settings').classList.remove('active');
+      document.getElementById('modal-guide').classList.remove('active');
+
+      document.querySelectorAll('.screen-layer:not(.modal-layer)').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+      GameState.currentScreen = screenId;
+
+      // Tampilkan atau sembunyikan HUD 3D & kontrol zoom
+      const hud = document.getElementById('hud-game');
+      const tags = document.getElementById('floating-tags-container');
+      const zoomHud = document.getElementById('hud-zoom-controls');
+      if (screenId === 'game-active') {
+        hud.classList.remove('hidden');
+        tags.classList.remove('hidden');
+        zoomHud.classList.remove('hidden');
+        updateInteractionControlsUI();
+      } else {
+        hud.classList.add('hidden');
+        tags.classList.add('hidden');
+        zoomHud.classList.add('hidden');
+      }
+    }
+
+    function exitToHomeCleanly() {
+      GameState.isPaused = false;
+      GameState.isRepairModalOpen = false;
+      GameState.camTargetOverride = null;
+      GameState.walkTargetPos = null;
+      GameState.selectedCompIndex = null;
+      GameState.targetCamDistance = CAMERA_ZOOM_CONFIG.DEFAULT_ZOOM;
+      GameState.camDistance = CAMERA_ZOOM_CONFIG.DEFAULT_ZOOM;
+      goToScreen('screen-home');
+    }
+
+    function openModal(modalId) {
+      AudioEngine.playClick();
+      const el = document.getElementById(modalId);
+      if (el) el.classList.add('active');
+      if (modalId === 'modal-settings') {
+        const extra = document.getElementById('pause-extra-actions');
+        if (GameState.currentScreen === 'game-active') {
+          extra.classList.remove('hidden');
+          GameState.isPaused = true;
+        } else {
+          extra.classList.add('hidden');
+        }
+      }
+    }
+
+    function closeModal(modalId) {
+      AudioEngine.playClick();
+      const el = document.getElementById(modalId);
+      if (el) el.classList.remove('active');
+      if (modalId === 'modal-settings') {
+        GameState.isPaused = false;
+      }
+    }
+
+    function togglePauseMenu(open) {
+      if (open) openModal('modal-settings');
+      else closeModal('modal-settings');
+    }
+
+    /* =====================================================================
+       5. IDENTITAS & MATERI CARTESIAN CANVAS 2D
+       ===================================================================== */
+    function submitIdentity() {
+      const nameVal = document.getElementById('input-player-name').value.trim();
+      const classVal = document.getElementById('input-player-class').value.trim();
+      const errEl = document.getElementById('identity-error');
+
+      if (!nameVal || !classVal) {
+        errEl.classList.remove('hidden');
+        AudioEngine.playWrong();
+        return;
+      }
+      errEl.classList.add('hidden');
+      GameState.playerName = nameVal;
+      GameState.playerClass = classVal;
+      document.getElementById('badge-student-obj').textContent = `👷 ${nameVal} (${classVal})`;
+      goToScreen('screen-objectives');
+    }
+
+    function openMaterialScreen() {
+      goToScreen('screen-material');
+      setTimeout(drawCartesianDiagram, 50);
+    }
+
+    function adjustDemoVector(da, db) {
+      AudioEngine.playClick();
+      GameState.demoA = Math.max(-5, Math.min(5, GameState.demoA + da));
+      GameState.demoB = Math.max(-5, Math.min(4, GameState.demoB + db));
+      document.getElementById('demo-val-a').textContent = GameState.demoA;
+      document.getElementById('demo-val-b').textContent = GameState.demoB;
+      drawCartesianDiagram();
+    }
+
+    function drawCartesianDiagram() {
+      const canvas = document.getElementById('cartesian-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const size = Math.max(200, Math.floor(rect.width));
+      canvas.width = size;
+      canvas.height = size;
+
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, size, size);
+
+      // Rentang koordinat -4 sampai +8
+      const minCoord = -4;
+      const maxCoord = 8;
+      const range = maxCoord - minCoord;
+      const step = size / range;
+
+      const toPxX = (x) => (x - minCoord) * step;
+      const toPxY = (y) => size - (y - minCoord) * step;
+
+      // Grid
+      ctx.lineWidth = 1;
+      for (let i = minCoord; i <= maxCoord; i++) {
+        ctx.strokeStyle = i === 0 ? '#94A3B8' : 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = i === 0 ? 2 : 1;
+        // Garis Vertikal
+        ctx.beginPath();
+        ctx.moveTo(toPxX(i), 0);
+        ctx.lineTo(toPxX(i), size);
+        ctx.stroke();
+        // Garis Horizontal
+        ctx.beginPath();
+        ctx.moveTo(0, toPxY(i));
+        ctx.lineTo(size, toPxY(i));
+        ctx.stroke();
+
+        // Angka sumbu
+        if (i !== 0 && i % 2 === 0) {
+          ctx.fillStyle = '#64748B';
+          ctx.font = '10px Inter';
+          ctx.fillText(i, toPxX(i) - 4, toPxY(0) + 12);
+          ctx.fillText(i, toPxX(0) + 4, toPxY(i) + 3);
+        }
+      }
+
+      // Titik Asal A(2, 3) & Bayangan A'(2+a, 3+b)
+      const ax = 2, ay = 3;
+      const bx = ax + GameState.demoA;
+      const by = ay + GameState.demoB;
+
+      document.getElementById('cartesian-caption').textContent = `A(2,3) → A'(${bx},${by})`;
+
+      const pxA = { x: toPxX(ax), y: toPxY(ay) };
+      const pxB = { x: toPxX(bx), y: toPxY(by) };
+
+      // Garis putus-putus horizontal & vertikal
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#FBBF24';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pxA.x, pxA.y);
+      ctx.lineTo(pxB.x, pxA.y);
+      ctx.lineTo(pxB.x, pxB.y);
+      ctx.stroke();
+      ctx.restore();
+
+      // Panah Vektor Translasi dari A ke A'
+      ctx.strokeStyle = '#38BDF8';
+      ctx.fillStyle = '#38BDF8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(pxA.x, pxA.y);
+      ctx.lineTo(pxB.x, pxB.y);
+      ctx.stroke();
+
+      const angle = Math.atan2(pxB.y - pxA.y, pxB.x - pxA.x);
+      const headLen = 9;
+      ctx.beginPath();
+      ctx.moveTo(pxB.x, pxB.y);
+      ctx.lineTo(pxB.x - headLen * Math.cos(angle - Math.PI / 6), pxB.y - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(pxB.x - headLen * Math.cos(angle + Math.PI / 6), pxB.y - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      // Gambar Titik A
+      ctx.fillStyle = '#38BDF8';
+      ctx.beginPath();
+      ctx.arc(pxA.x, pxA.y, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 11px Inter';
+      ctx.fillText(`A(2,3)`, pxA.x - 16, pxA.y - 10);
+
+      // Gambar Titik A'
+      ctx.fillStyle = '#10B981';
+      ctx.beginPath();
+      ctx.arc(pxB.x, pxB.y, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#6EE7B7';
+      ctx.fillText(`A'(${bx},${by})`, pxB.x - 16, pxB.y - 10);
+    }
+
+    /* =====================================================================
+       6. HALAMAN 5: SISTEM LATIHAN SOAL (5 SOAL)
+       ===================================================================== */
+    function startPracticeQuiz() {
+      GameState.practiceIndex = 0;
+      GameState.practiceScore = 0;
+      GameState.practiceCorrect = 0;
+      document.getElementById('practice-quiz-box').classList.remove('hidden');
+      document.getElementById('practice-result-box').classList.add('hidden');
+      goToScreen('screen-practice');
+      renderPracticeQuestion();
+    }
+
+    function renderPracticeQuestion() {
+      GameState.practiceAnswered = false;
+      const idx = GameState.practiceIndex;
+      const item = PRACTICE_QUESTIONS[idx];
+
+      document.getElementById('prac-num').textContent = idx + 1;
+      document.getElementById('prac-progress-bar').style.width = ((idx + 1) * 20) + '%';
+      document.getElementById('prac-question').textContent = item.q;
+      document.getElementById('prac-feedback').classList.add('hidden');
+      document.getElementById('btn-prac-next').classList.add('hidden');
+
+      const optContainer = document.getElementById('prac-options');
+      optContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      item.options.forEach((optText, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-roblox btn-dark p-3 text-left justify-start text-sm w-full';
+        btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-sky-500/30 border border-sky-400 text-sky-300 flex items-center justify-center font-bold shrink-0">${letters[i]}</span> <span>${optText}</span>`;
+        btn.onclick = () => selectPracticeOption(i, btn);
+        optContainer.appendChild(btn);
+      });
+    }
+
+    function selectPracticeOption(selectedIdx, btnEl) {
+      if (GameState.practiceAnswered) return;
+      GameState.practiceAnswered = true;
+
+      const item = PRACTICE_QUESTIONS[GameState.practiceIndex];
+      const isCorrect = selectedIdx === item.answer;
+      const allBtns = document.getElementById('prac-options').querySelectorAll('button');
+
+      allBtns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.answer) {
+          b.classList.remove('btn-dark');
+          b.classList.add('btn-green');
+        } else if (i === selectedIdx && !isCorrect) {
+          b.classList.remove('btn-dark');
+          b.classList.add('btn-red');
+        }
+      });
+
+      const fbBox = document.getElementById('prac-feedback');
+      const fbTitle = document.getElementById('prac-feedback-title');
+      const fbExp = document.getElementById('prac-feedback-exp');
+      fbBox.classList.remove('hidden', 'bg-emerald-950/80', 'border-emerald-400', 'bg-rose-950/80', 'border-rose-400');
+
+      if (isCorrect) {
+        AudioEngine.playCorrect();
+        GameState.practiceCorrect++;
+        GameState.practiceScore += 20;
+        fbBox.classList.add('bg-emerald-950/80', 'border-emerald-400');
+        fbTitle.textContent = '✅ Jawaban Benar! (+20 Poin)';
+        fbTitle.className = 'font-roblox font-bold text-base mb-1 text-emerald-400';
+      } else {
+        AudioEngine.playWrong();
+        fbBox.classList.add('bg-rose-950/80', 'border-rose-400');
+        fbTitle.textContent = '❌ Kurang Tepat!';
+        fbTitle.className = 'font-roblox font-bold text-base mb-1 text-rose-400';
+      }
+
+      fbExp.textContent = 'Pembahasan: ' + item.exp;
+      const nextBtn = document.getElementById('btn-prac-next');
+      nextBtn.textContent = GameState.practiceIndex < 4 ? 'Soal Berikutnya →' : 'Lihat Skor Latihan →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextPracticeQuestion() {
+      AudioEngine.playClick();
+      if (GameState.practiceIndex < 4) {
+        GameState.practiceIndex++;
+        renderPracticeQuestion();
+      } else {
+        document.getElementById('practice-quiz-box').classList.add('hidden');
+        document.getElementById('practice-result-box').classList.remove('hidden');
+        document.getElementById('prac-final-score').textContent = GameState.practiceScore;
+        document.getElementById('prac-final-detail').textContent = `${GameState.practiceCorrect} dari 5 soal latihan dijawab benar`;
+      }
+    }
+
+    /* =====================================================================
+       7. LINGKUNGAN BENGKEL 3D BERGAYA ROBLOX (THREE.JS) + HIGHLIGHT PART
+       ===================================================================== */
+    let scene, camera, renderer, clock, raycaster;
+    let mechanicGroup, mechLeftArm, mechRightArm, mechLeftLeg, mechRightLeg, mechWrench;
+    let customerGroup, customerHead, customerLeftArm, customerRightArm;
+    let motorcycleGroup, headlightSpot, headlightBulbMat;
+    let componentMeshes = [];
+    let componentHighlightRings = [];
+    let componentWarningBeacons = [];
+    let particles = [];
+    let garageBoardTexture, garageBoardCanvas;
+
+    function createStudTexture(hexColor) {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = hexColor;
+      ctx.fillRect(0, 0, 128, 128);
+
+      // Border kotak Roblox
+      ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(0, 0, 128, 128);
+
+      // 4 Stud bulat ala balok mainan
+      const positions = [[32, 32], [96, 32], [32, 96], [96, 96]];
+      positions.forEach(([x, y]) => {
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.beginPath();
+        ctx.arc(x, y - 2, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx.beginPath();
+        ctx.arc(x, y + 2, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = hexColor;
+        ctx.beginPath();
+        ctx.arc(x, y, 15, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createBlockyCharacter({ shirtColor, pantsColor, skinColor, hatColor, hasWrench }) {
+      const group = new THREE.Group();
+
+      const skinMat = new THREE.MeshLambertMaterial({ color: skinColor });
+      const shirtMat = new THREE.MeshLambertMaterial({ color: shirtColor });
+      const pantsMat = new THREE.MeshLambertMaterial({ color: pantsColor });
+
+      // Kaki Kiri & Kanan
+      const legGeo = new THREE.BoxGeometry(0.42, 0.85, 0.42);
+      const leftLeg = new THREE.Mesh(legGeo, pantsMat);
+      leftLeg.position.set(-0.23, 0.425, 0);
+      leftLeg.castShadow = true;
+      group.add(leftLeg);
+
+      const rightLeg = new THREE.Mesh(legGeo, pantsMat);
+      rightLeg.position.set(0.23, 0.425, 0);
+      rightLeg.castShadow = true;
+      group.add(rightLeg);
+
+      // Badan (Torso)
+      const torsoGeo = new THREE.BoxGeometry(0.92, 0.95, 0.48);
+      const torso = new THREE.Mesh(torsoGeo, shirtMat);
+      torso.position.set(0, 1.32, 0);
+      torso.castShadow = true;
+      group.add(torso);
+
+      // Kepala Blocky ala Roblox
+      const headGeo = new THREE.BoxGeometry(0.62, 0.62, 0.62);
+      const head = new THREE.Mesh(headGeo, skinMat);
+      head.position.set(0, 2.15, 0);
+      head.castShadow = true;
+      group.add(head);
+
+      // Mata & Senyum sederhana
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+      const eyeGeo = new THREE.BoxGeometry(0.08, 0.1, 0.04);
+      const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+      leftEye.position.set(-0.14, 0.06, 0.31);
+      head.add(leftEye);
+
+      const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+      rightEye.position.set(0.14, 0.06, 0.31);
+      head.add(rightEye);
+
+      const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.04), eyeMat);
+      mouth.position.set(0, -0.12, 0.31);
+      head.add(mouth);
+
+      // Topi Mekanik / Rambut
+      if (hatColor) {
+        const hatMat = new THREE.MeshLambertMaterial({ color: hatColor });
+        const hatBase = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.68), hatMat);
+        hatBase.position.set(0, 0.34, 0);
+        head.add(hatBase);
+
+        const hatVisor = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.07, 0.28), hatMat);
+        hatVisor.position.set(0, 0.27, 0.36);
+        head.add(hatVisor);
+      }
+
+      // Lengan Kiri & Kanan (Pivot di bahu)
+      const armGeo = new THREE.BoxGeometry(0.36, 0.88, 0.38);
+      const leftArmPivot = new THREE.Group();
+      leftArmPivot.position.set(-0.66, 1.72, 0);
+      const leftArmMesh = new THREE.Mesh(armGeo, skinMat);
+      leftArmMesh.position.set(0, -0.36, 0);
+      leftArmMesh.castShadow = true;
+      leftArmPivot.add(leftArmMesh);
+      group.add(leftArmPivot);
+
+      const rightArmPivot = new THREE.Group();
+      rightArmPivot.position.set(0.66, 1.72, 0);
+      const rightArmMesh = new THREE.Mesh(armGeo, skinMat);
+      rightArmMesh.position.set(0, -0.36, 0);
+      rightArmMesh.castShadow = true;
+      rightArmPivot.add(rightArmMesh);
+      group.add(rightArmPivot);
+
+      let wrench = null;
+      if (hasWrench) {
+        wrench = new THREE.Group();
+        const metalMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, metalness: 0.6, roughness: 0.3 });
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.65), metalMat);
+        handle.position.set(0, 0, 0.3);
+        const headW = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.22), metalMat);
+        headW.position.set(0, 0, 0.62);
+        wrench.add(handle, headW);
+        wrench.position.set(0, -0.75, 0.15);
+        rightArmPivot.add(wrench);
+      }
+
+      return { group, head, leftArm: leftArmPivot, rightArm: rightArmPivot, leftLeg, rightLeg, wrench };
+    }
+
+    function init3DScene() {
+      const canvas = document.getElementById('game-canvas');
+      clock = new THREE.Clock();
+      raycaster = new THREE.Raycaster();
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x7DD3FC);
+      scene.fog = new THREE.Fog(0x7DD3FC, 22, 48);
+
+      camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(5, 4, 7);
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      // Pencahayaan Terang ala Roblox
+      const hemiLight = new THREE.HemisphereLight(0xFFFFFF, 0x475569, 0.85);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xFFFBEB, 0.95);
+      dirLight.position.set(8, 14, 9);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      dirLight.shadow.camera.near = 1;
+      dirLight.shadow.camera.far = 35;
+      const d = 12;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      scene.add(dirLight);
+
+      buildGarageEnvironment();
+      buildMotorcycle3D();
+      buildCharacters3D();
+      setupInputControls();
+
+      window.addEventListener('resize', onWindowResize);
+      animate3D();
+    }
+
+    function buildGarageEnvironment() {
+      // Lantai Bengkel dengan Tekstur Studs
+      const floorTex = createStudTexture('#64748B');
+      floorTex.repeat.set(14, 14);
+      const floor = new THREE.Mesh(
+        new THREE.BoxGeometry(22, 0.5, 22),
+        new THREE.MeshLambertMaterial({ map: floorTex })
+      );
+      floor.position.y = -0.25;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // Karpet Area Servis Motor di Tengah
+      const liftMat = new THREE.MeshLambertMaterial({ color: 0x0284C7 });
+      const liftPad = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 2.6), liftMat);
+      liftPad.position.set(0, 0.04, 0);
+      liftPad.receiveShadow = true;
+      scene.add(liftPad);
+
+      const borderMat = new THREE.MeshLambertMaterial({ color: 0xFACC15 });
+      const borderFrame = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.05, 2.9), borderMat);
+      borderFrame.position.set(0, 0.025, 0);
+      borderFrame.receiveShadow = true;
+      scene.add(borderFrame);
+
+      // Dinding Bengkel
+      const wallTex = createStudTexture('#E2E8F0');
+      wallTex.repeat.set(10, 3);
+      const wallMat = new THREE.MeshLambertMaterial({ map: wallTex });
+
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(22, 6, 0.5), wallMat);
+      backWall.position.set(0, 3, -9);
+      backWall.receiveShadow = true;
+      scene.add(backWall);
+
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6, 20), wallMat);
+      leftWall.position.set(-10.5, 3, 0);
+      leftWall.receiveShadow = true;
+      scene.add(leftWall);
+
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6, 20), wallMat);
+      rightWall.position.set(10.5, 3, 0);
+      rightWall.receiveShadow = true;
+      scene.add(rightWall);
+
+      // Pintu Garasi Roling Door Biru di Dinding Kiri
+      const doorMat = new THREE.MeshLambertMaterial({ color: 0x00A2FF });
+      const garageDoor = new THREE.Mesh(new THREE.BoxGeometry(0.6, 4.2, 5.5), doorMat);
+      garageDoor.position.set(-10.4, 2.1, 2.5);
+      scene.add(garageDoor);
+
+      // Meja Perkakas (Workbench) di Kanan Belakang
+      const tableGroup = new THREE.Group();
+      const woodMat = new THREE.MeshLambertMaterial({ color: 0xB45309 });
+      const steelMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+      const tableTop = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.25, 1.4), woodMat);
+      tableTop.position.set(0, 1.3, 0);
+      tableTop.castShadow = true;
+      tableGroup.add(tableTop);
+
+      [[-1.8, -0.5], [1.8, -0.5], [-1.8, 0.5], [1.8, 0.5]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.3, 0.22), steelMat);
+        leg.position.set(lx, 0.65, lz);
+        leg.castShadow = true;
+        tableGroup.add(leg);
+      });
+
+      const toolbox = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.55, 0.55),
+        new THREE.MeshLambertMaterial({ color: 0xEF4444 })
+      );
+      toolbox.position.set(-1.1, 1.68, 0);
+      toolbox.castShadow = true;
+      tableGroup.add(toolbox);
+
+      const drill = new THREE.Mesh(
+        new THREE.BoxGeometry(0.45, 0.35, 0.18),
+        new THREE.MeshLambertMaterial({ color: 0xFACC15 })
+      );
+      drill.position.set(0.8, 1.58, 0.1);
+      tableGroup.add(drill);
+
+      tableGroup.position.set(5.5, 0, -7.2);
+      scene.add(tableGroup);
+
+      // Rak Suku Cadang (Spare Parts Rack) di Kiri Belakang
+      const rackGroup = new THREE.Group();
+      for (let shelf = 0; shelf < 3; shelf++) {
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.15, 1.1), steelMat);
+        plank.position.set(0, 0.7 + shelf * 1.1, 0);
+        plank.castShadow = true;
+        rackGroup.add(plank);
+
+        const boxColors = [0x00A2FF, 0x10B981, 0xF59E0B];
+        for (let b = 0; b < 3; b++) {
+          const partBox = new THREE.Mesh(
+            new THREE.BoxGeometry(0.75, 0.55, 0.65),
+            new THREE.MeshLambertMaterial({ color: boxColors[(shelf + b) % 3] })
+          );
+          partBox.position.set(-1.1 + b * 1.1, 1.05 + shelf * 1.1, 0);
+          partBox.castShadow = true;
+          rackGroup.add(partBox);
+        }
+      }
+      rackGroup.position.set(-6.2, 0, -7.4);
+      scene.add(rackGroup);
+
+      // Papan Informasi Kondisi Bengkel di Dinding Belakang Tengah
+      garageBoardCanvas = document.createElement('canvas');
+      garageBoardCanvas.width = 512;
+      garageBoardCanvas.height = 256;
+      garageBoardTexture = new THREE.CanvasTexture(garageBoardCanvas);
+
+      const boardFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(5.2, 2.7, 0.2),
+        new THREE.MeshLambertMaterial({ color: 0x1E293B })
+      );
+      boardFrame.position.set(0, 3.4, -8.7);
+      scene.add(boardFrame);
+
+      const boardScreen = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.9, 2.4),
+        new THREE.MeshBasicMaterial({ map: garageBoardTexture })
+      );
+      boardScreen.position.set(0, 3.4, -8.58);
+      scene.add(boardScreen);
+
+      updateGarageWallBoard();
+    }
+
+    function updateGarageWallBoard() {
+      if (!garageBoardCanvas || !garageBoardTexture) return;
+      const ctx = garageBoardCanvas.getContext('2d');
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(0, 0, 512, 256);
+
+      ctx.strokeStyle = '#00A2FF';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(8, 8, 496, 240);
+
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = 'bold 26px Fredoka, sans-serif';
+      ctx.fillText('ROBO GARAGE • STATUS BENGKEL', 28, 46);
+
+      const totalSolved = GameState.componentProgress.reduce((a, b) => a + b, 0);
+      const conditionPct = Math.min(100, Math.round(35 + (totalSolved / 15) * 65 - GameState.mistakes * 8));
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 22px Inter, sans-serif';
+      ctx.fillText(`Mekanik : ${GameState.playerName}`, 28, 92);
+      ctx.fillText(`Kondisi Motor : ${Math.max(5, conditionPct)}%`, 28, 130);
+      ctx.fillText(`Kalibrasi Selesai : ${totalSolved} / 15 Soal`, 28, 168);
+
+      ctx.fillStyle = GameState.mistakes >= 2 ? '#F87171' : '#34D399';
+      ctx.fillText(`Batas Kesalahan : ${GameState.mistakes} / 3`, 28, 208);
+
+      garageBoardTexture.needsUpdate = true;
+    }
+
+    function assignComponentIndexRecursive(obj, compIndex) {
+      obj.userData.compIndex = compIndex;
+      obj.traverse((child) => {
+        child.userData.compIndex = compIndex;
+      });
+    }
+
+    function addSelectionAuraToComponent(group, radius, compIndex) {
+      // Hitbox transparan lebih luas agar sangat mudah disentuh di layar HP maupun PC
+      const hitSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(radius * 1.4, 12, 12),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      group.add(hitSphere);
+
+      // Cincin indikator neon di sekitar part saat dipilih / di-hover
+      const ringGeo = new THREE.RingGeometry(radius * 0.9, radius * 1.18, 24);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xFACC15,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.0
+      });
+      const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+      group.add(ringMesh);
+      componentHighlightRings[compIndex] = ringMesh;
+
+      // Penanda 3D mengambang (Beacon Berlian/Penunjuk Peringatan) di atas part yang rusak
+      const beaconGroup = new THREE.Group();
+      const diamondGeo = new THREE.OctahedronGeometry(0.14, 0);
+      const diamondMat = new THREE.MeshStandardMaterial({
+        color: 0xF97316,
+        emissive: 0xEA580C,
+        emissiveIntensity: 0.75,
+        roughness: 0.25
+      });
+      const diamondMesh = new THREE.Mesh(diamondGeo, diamondMat);
+      beaconGroup.add(diamondMesh);
+
+      const haloRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.17, 0.22, 20),
+        new THREE.MeshBasicMaterial({
+          color: 0xFACC15,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.85
+        })
+      );
+      haloRing.rotation.x = Math.PI / 2;
+      beaconGroup.add(haloRing);
+
+      beaconGroup.position.set(0, radius + 0.26, 0);
+      beaconGroup.userData.baseY = radius + 0.26;
+      group.add(beaconGroup);
+      componentWarningBeacons[compIndex] = beaconGroup;
+    }
+
+    function buildMotorcycle3D() {
+      motorcycleGroup = new THREE.Group();
+      motorcycleGroup.position.set(0, 0.08, 0);
+
+      const bodyMat = new THREE.MeshLambertMaterial({ color: 0xEF4444 }); // Merah Sporty
+      const darkMetalMat = new THREE.MeshLambertMaterial({ color: 0x1E293B });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, metalness: 0.5, roughness: 0.35 });
+      const tireMat = new THREE.MeshLambertMaterial({ color: 0x111827 });
+
+      // Rangka Utama & Tangki Motor
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.42, 0.52), darkMetalMat);
+      frame.position.set(0, 0.85, 0);
+      frame.castShadow = true;
+      motorcycleGroup.add(frame);
+
+      const tank = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.42, 0.58), bodyMat);
+      tank.position.set(0.32, 1.18, 0);
+      tank.castShadow = true;
+      motorcycleGroup.add(tank);
+
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.24, 0.54), tireMat);
+      seat.position.set(-0.52, 1.08, 0);
+      seat.castShadow = true;
+      motorcycleGroup.add(seat);
+
+      // Garpu Depan & Knalpot
+      const fork = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.05, 0.36), chromeMat);
+      fork.position.set(1.05, 0.92, 0);
+      fork.rotation.z = 0.28;
+      motorcycleGroup.add(fork);
+
+      const exhaust = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.16, 0.16), chromeMat);
+      exhaust.position.set(-0.65, 0.48, 0.34);
+      motorcycleGroup.add(exhaust);
+
+      // --- 5 KOMPONEN INTERAKTIF (DAPAT DIKLIK / DIPENCET LANGSUNG) ---
+      componentMeshes = [];
+      componentHighlightRings = [];
+      componentWarningBeacons = [];
+      // 0. RODA DEPAN
+      const frontWheelGroup = new THREE.Group();
+      const fwTire = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.26, 16), tireMat);
+      fwTire.rotation.x = Math.PI / 2;
+      fwTire.castShadow = true;
+      const fwRim = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.28, 12), chromeMat);
+      fwRim.rotation.x = Math.PI / 2;
+      frontWheelGroup.add(fwTire, fwRim);
+      frontWheelGroup.position.set(1.25, 0.46, 0);
+      addSelectionAuraToComponent(frontWheelGroup, 0.55, 0);
+      assignComponentIndexRecursive(frontWheelGroup, 0);
+      motorcycleGroup.add(frontWheelGroup);
+      componentMeshes.push(frontWheelGroup);
+
+      // 1. RODA BELAKANG
+      const rearWheelGroup = new THREE.Group();
+      const rwTire = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.32, 16), tireMat);
+      rwTire.rotation.x = Math.PI / 2;
+      rwTire.castShadow = true;
+      const rwRim = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.34, 12), chromeMat);
+      rwRim.rotation.x = Math.PI / 2;
+      rearWheelGroup.add(rwTire, rwRim);
+      rearWheelGroup.position.set(-1.18, 0.48, 0);
+      addSelectionAuraToComponent(rearWheelGroup, 0.58, 1);
+      assignComponentIndexRecursive(rearWheelGroup, 1);
+      motorcycleGroup.add(rearWheelGroup);
+      componentMeshes.push(rearWheelGroup);
+
+      // 2. SETANG
+      const handlebarGroup = new THREE.Group();
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 1.15), chromeMat);
+      const gripL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.24), tireMat);
+      gripL.position.set(0, 0, -0.52);
+      const gripR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.24), tireMat);
+      gripR.position.set(0, 0, 0.52);
+      handlebarGroup.add(bar, gripL, gripR);
+      handlebarGroup.position.set(0.88, 1.48, 0);
+      addSelectionAuraToComponent(handlebarGroup, 0.52, 2);
+      assignComponentIndexRecursive(handlebarGroup, 2);
+      motorcycleGroup.add(handlebarGroup);
+      componentMeshes.push(handlebarGroup);
+
+      // 3. MESIN
+      const engineGroup = new THREE.Group();
+      const engineBlock = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.54, 0.56), chromeMat);
+      const engineFin = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.36, 0.62),
+        new THREE.MeshLambertMaterial({ color: 0xF59E0B })
+      );
+      engineFin.position.y = 0.08;
+      engineGroup.add(engineBlock, engineFin);
+      engineGroup.position.set(0.08, 0.56, 0);
+      addSelectionAuraToComponent(engineGroup, 0.54, 3);
+      assignComponentIndexRecursive(engineGroup, 3);
+      motorcycleGroup.add(engineGroup);
+      componentMeshes.push(engineGroup);
+
+      // 4. LAMPU DEPAN
+      const headlightGroup = new THREE.Group();
+      const lampHousing = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.36), darkMetalMat);
+      headlightBulbMat = new THREE.MeshStandardMaterial({
+        color: 0xFEF08A,
+        emissive: 0xFACC15,
+        emissiveIntensity: 0.22
+      });
+      const lampLens = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.28), headlightBulbMat);
+      lampLens.position.set(0.16, 0, 0);
+      headlightGroup.add(lampHousing, lampLens);
+      headlightGroup.position.set(1.12, 1.24, 0);
+      addSelectionAuraToComponent(headlightGroup, 0.42, 4);
+      assignComponentIndexRecursive(headlightGroup, 4);
+      motorcycleGroup.add(headlightGroup);
+      componentMeshes.push(headlightGroup);
+
+      // Spotlight Lampu Depan (Menyala terang saat menang)
+      headlightSpot = new THREE.SpotLight(0xFEF08A, 0, 12, Math.PI / 5, 0.4, 1);
+      headlightSpot.position.set(1.3, 1.24, 0);
+      headlightSpot.target.position.set(5.5, 0, 0);
+      motorcycleGroup.add(headlightSpot);
+      motorcycleGroup.add(headlightSpot.target);
+
+      scene.add(motorcycleGroup);
+    }
+
+    function buildCharacters3D() {
+      // Karakter Pemain Mekanik Blocky
+      const mech = createBlockyCharacter({
+        shirtColor: 0x00A2FF,
+        pantsColor: 0x1E293B,
+        skinColor: 0xFCD34D,
+        hatColor: 0x0284C7,
+        hasWrench: true
+      });
+      mechanicGroup = mech.group;
+      mechLeftArm = mech.leftArm;
+      mechRightArm = mech.rightArm;
+      mechLeftLeg = mech.leftLeg;
+      mechRightLeg = mech.rightLeg;
+      mechWrench = mech.wrench;
+      mechanicGroup.position.set(0.4, 0, 2.3);
+      mechanicGroup.rotation.y = Math.PI;
+      scene.add(mechanicGroup);
+
+      // Karakter Pelanggan Blocky di Samping Motor
+      const cust = createBlockyCharacter({
+        shirtColor: 0x10B981,
+        pantsColor: 0x334155,
+        skinColor: 0xFDE68A,
+        hatColor: 0xEF4444,
+        hasWrench: false
+      });
+      customerGroup = cust.group;
+      customerHead = cust.head;
+      customerLeftArm = cust.leftArm;
+      customerRightArm = cust.rightArm;
+      customerGroup.position.set(-2.3, 0, -1.6);
+      customerGroup.rotation.y = 0.75;
+      scene.add(customerGroup);
+    }
+
+    /* =====================================================================
+       8. PARTIKEL & EFEK VISUAL 3D
+       ===================================================================== */
+    function spawnParticles(worldPos, colorHex, count = 16) {
+      const geo = new THREE.BoxGeometry(0.14, 0.14, 0.14);
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+      for (let i = 0; i < count; i++) {
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.copy(worldPos);
+        mesh.position.y += 0.2;
+        scene.add(mesh);
+        particles.push({
+          mesh,
+          vel: new THREE.Vector3(
+            (Math.random() - 0.5) * 4.5,
+            Math.random() * 4.2 + 1.5,
+            (Math.random() - 0.5) * 4.5
+          ),
+          life: 0.85
+        });
+      }
+    }
+
+    let wrenchSwingTimer = 0;
+    let cameraShakeTimer = 0;
+
+    function triggerRepairAnimation(compIdx, success) {
+      const compPos = new THREE.Vector3();
+      componentMeshes[compIdx].getWorldPosition(compPos);
+
+      if (success) {
+        wrenchSwingTimer = 0.65;
+        spawnParticles(compPos, 0x10B981, 18);
+        spawnParticles(compPos, 0xFACC15, 10);
+      } else {
+        cameraShakeTimer = 0.5;
+        spawnParticles(compPos, 0xEF4444, 20);
+        spawnParticles(compPos, 0x334155, 12);
+      }
+    }
+
+    /* =====================================================================
+       9. KONTROL INPUT (RAYCASTER KLIK/TAP PART 3D, MOUSE/TOUCH CAMERA, ZOOM, WASD)
+       ===================================================================== */
+    function pickComponentAtScreenCoords(clientX, clientY) {
+      if (!raycaster || !camera || componentMeshes.length === 0) return null;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ndc = new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1
+      );
+      raycaster.setFromCamera(ndc, camera);
+      const intersects = raycaster.intersectObjects(componentMeshes, true);
+      if (intersects.length > 0) {
+        let obj = intersects[0].object;
+        while (obj) {
+          if (typeof obj.userData.compIndex === 'number') {
+            return obj.userData.compIndex;
+          }
+          obj = obj.parent;
+        }
+      }
+      return null;
+    }
+
+    function selectAndFocusComponent(compIdx, openImmediately = true) {
+      if (compIdx === null || compIdx < 0 || compIdx >= COMPONENTS_DATA.length) return;
+      if (GameState.componentProgress[compIdx] >= 3) {
+        // Jika part sudah selesai, pilih part berikutnya yang belum selesai
+        const nextIdx = GameState.componentProgress.findIndex(p => p < 3);
+        if (nextIdx !== -1) {
+          compIdx = nextIdx;
+        } else {
+          return;
+        }
+      }
+
+      AudioEngine.playSelectPart();
+      GameState.selectedCompIndex = compIdx;
+
+      // Gerakkan karakter mekanik mendekati part yang dipilih
+      const stand = COMPONENTS_DATA[compIdx].standPos;
+      if (stand && mechanicGroup) {
+        GameState.walkTargetPos = new THREE.Vector3(stand.x, 0, stand.z);
+        GameState.autoOpenAfterWalk = false;
+      }
+
+      // Efek partikel sorotan di part terpilih
+      const worldPos = new THREE.Vector3();
+      if (componentMeshes[compIdx]) {
+        componentMeshes[compIdx].getWorldPosition(worldPos);
+        spawnParticles(worldPos, 0x38BDF8, 10);
+      }
+
+      updateGameHUD();
+      updateInteractionControlsUI();
+
+      if (openImmediately) {
+        openComponentRepairModal(compIdx);
+      }
+    }
+
+    function setupInputControls() {
+      window.addEventListener('keydown', (e) => {
+        const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+        if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
+
+        const key = e.key.toLowerCase();
+        GameState.keys[key] = true;
+
+        if (GameState.currentScreen === 'game-active') {
+          if ((key === 'e' || e.code === 'Space') && !GameState.isRepairModalOpen && !GameState.isPaused) {
+            e.preventDefault();
+            triggerPrimaryInteraction();
+          } else if (key === 'tab' && !GameState.isRepairModalOpen && !GameState.isPaused) {
+            e.preventDefault();
+            cycleSelectNextComponent();
+          } else if (key === '+' || key === '=') {
+            adjustZoom(-1.1);
+          } else if (key === '-' || key === '_') {
+            adjustZoom(1.1);
+          } else if (key === 'r') {
+            GameState.targetCamDistance = CAMERA_ZOOM_CONFIG.DEFAULT_ZOOM;
+            GameState.inspectZoom = CAMERA_ZOOM_CONFIG.DEFAULT_INSPECT_ZOOM;
+            AudioEngine.playClick();
+          } else if (e.key === 'Escape') {
+            if (document.getElementById('modal-guide').classList.contains('active')) {
+              closeModal('modal-guide');
+            } else if (GameState.isRepairModalOpen) {
+              closeRepairModal();
+            } else {
+              togglePauseMenu(!GameState.isPaused);
+            }
+          }
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        GameState.keys[e.key.toLowerCase()] = false;
+      });
+
+      const canvas = document.getElementById('game-canvas');
+      let isMouseDragging = false;
+      let mouseMovedDist = 0;
+      let prevMouse = { x: 0, y: 0 };
+
+      canvas.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        isMouseDragging = true;
+        mouseMovedDist = 0;
+        prevMouse = { x: e.clientX, y: e.clientY };
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (GameState.currentScreen === 'game-active' && !GameState.isRepairModalOpen && !GameState.isPaused && !isMouseDragging) {
+          const hovered = pickComponentAtScreenCoords(e.clientX, e.clientY);
+          GameState.hoveredCompIndex = hovered;
+          canvas.style.cursor = hovered !== null ? 'pointer' : 'grab';
+        }
+
+        if (!isMouseDragging) return;
+        if (GameState.currentScreen !== 'game-active' || GameState.isRepairModalOpen || GameState.isPaused) return;
+        const dx = e.clientX - prevMouse.x;
+        const dy = e.clientY - prevMouse.y;
+        mouseMovedDist += Math.hypot(dx, dy);
+        prevMouse = { x: e.clientX, y: e.clientY };
+
+        const sens = 0.0065 * GameState.cameraSensitivity;
+        GameState.camYaw -= dx * sens;
+        GameState.camPitch = Math.max(0.14, Math.min(1.12, GameState.camPitch + dy * sens));
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        if (isMouseDragging && mouseMovedDist < 8 && e.target === canvas) {
+          if (GameState.currentScreen === 'game-active' && !GameState.isRepairModalOpen && !GameState.isPaused) {
+            const clickedComp = pickComponentAtScreenCoords(e.clientX, e.clientY);
+            if (clickedComp !== null) {
+              selectAndFocusComponent(clickedComp, true);
+            }
+          }
+        }
+        isMouseDragging = false;
+      });
+
+      // Mouse Wheel Zoom In / Zoom Out dengan Batas Ketat
+      canvas.addEventListener('wheel', (e) => {
+        if (GameState.currentScreen !== 'game-active' || GameState.isPaused) return;
+        e.preventDefault();
+        const step = Math.sign(e.deltaY) * 0.9;
+        if (GameState.camTargetOverride) {
+          GameState.inspectZoom = clampCameraZoom(GameState.inspectZoom + step, true);
+        } else {
+          GameState.targetCamDistance = clampCameraZoom(GameState.targetCamDistance + step, false);
+        }
+      }, { passive: false });
+
+      // Touch Drag 1 Jari, Tap Part 3D, & Pinch-to-Zoom 2 Jari di Canvas
+      let camTouchId = null;
+      let touchMovedDist = 0;
+      let prevTouch = { x: 0, y: 0 };
+      let prevPinchDist = null;
+
+      function getTouchDistance(t1, t2) {
+        return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+      }
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (GameState.currentScreen !== 'game-active' || GameState.isRepairModalOpen || GameState.isPaused) return;
+        if (e.touches.length >= 2) {
+          camTouchId = null;
+          prevPinchDist = getTouchDistance(e.touches[0], e.touches[1]);
+          return;
+        }
+        if (camTouchId === null && e.changedTouches.length > 0) {
+          const t = e.changedTouches[0];
+          camTouchId = t.identifier;
+          touchMovedDist = 0;
+          prevTouch = { x: t.clientX, y: t.clientY };
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (GameState.currentScreen !== 'game-active' || GameState.isRepairModalOpen || GameState.isPaused) return;
+
+        // Pinch-to-Zoom dua jari
+        if (e.touches.length >= 2) {
+          const dist = getTouchDistance(e.touches[0], e.touches[1]);
+          if (prevPinchDist !== null && dist > 10) {
+            const deltaZoom = (prevPinchDist - dist) * 0.035;
+            if (GameState.camTargetOverride) {
+              GameState.inspectZoom = clampCameraZoom(GameState.inspectZoom + deltaZoom, true);
+            } else {
+              GameState.targetCamDistance = clampCameraZoom(GameState.targetCamDistance + deltaZoom, false);
+            }
+          }
+          prevPinchDist = dist;
+          return;
+        }
+
+        if (camTouchId === null) return;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === camTouchId) {
+            const dx = t.clientX - prevTouch.x;
+            const dy = t.clientY - prevTouch.y;
+            touchMovedDist += Math.hypot(dx, dy);
+            prevTouch = { x: t.clientX, y: t.clientY };
+
+            const sens = 0.008 * GameState.cameraSensitivity;
+            GameState.camYaw -= dx * sens;
+            GameState.camPitch = Math.max(0.14, Math.min(1.12, GameState.camPitch + dy * sens));
+          }
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchend', (e) => {
+        if (e.touches.length < 2) {
+          prevPinchDist = null;
+        }
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === camTouchId) {
+            if (touchMovedDist < 12 && GameState.currentScreen === 'game-active' && !GameState.isRepairModalOpen && !GameState.isPaused) {
+              const tappedComp = pickComponentAtScreenCoords(t.clientX, t.clientY);
+              if (tappedComp !== null) {
+                selectAndFocusComponent(tappedComp, true);
+              }
+            }
+            camTouchId = null;
+          }
+        }
+      });
+    }
+
+    function onWindowResize() {
+      if (camera && renderer) {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+      if (GameState.currentScreen === 'screen-material') {
+        drawCartesianDiagram();
+      }
+    }
+
+    /* =====================================================================
+       10. LOGIKA GAMEPLAY UTAMA BENGKEL, PERBAIKAN, MENANG & KALAH
+       ===================================================================== */
+    function enterGarageGame() {
+      restartGarageMission();
+    }
+
+    function restartGarageMission() {
+      GameState.money = 300000;
+      GameState.mistakes = 0;
+      GameState.correctAnswers = 0;
+      GameState.wrongAnswers = 0;
+      GameState.componentProgress = [0, 0, 0, 0, 0];
+      GameState.activeCompIndex = null;
+      GameState.selectedCompIndex = 0; // Default pilih Roda Depan agar langsung siap berinteraksi
+      GameState.nearestCompIndex = null;
+      GameState.hoveredCompIndex = null;
+      GameState.walkTargetPos = null;
+      GameState.autoOpenAfterWalk = false;
+      GameState.isRepairModalOpen = false;
+      GameState.isPaused = false;
+      GameState.gameResult = null;
+      GameState.camTargetOverride = null;
+      GameState.targetCamDistance = CAMERA_ZOOM_CONFIG.DEFAULT_ZOOM;
+      GameState.camDistance = CAMERA_ZOOM_CONFIG.DEFAULT_ZOOM;
+      GameState.inspectZoom = CAMERA_ZOOM_CONFIG.DEFAULT_INSPECT_ZOOM;
+
+      // Reset posisi karakter mekanik & visual motor
+      if (mechanicGroup) {
+        mechanicGroup.position.set(0.4, 0, 2.3);
+        mechanicGroup.rotation.y = Math.PI;
+      }
+      if (headlightSpot) headlightSpot.intensity = 0;
+      if (headlightBulbMat) headlightBulbMat.emissiveIntensity = 0.22;
+
+      updateGarageWallBoard();
+      updateGameHUD();
+      updateInteractionControlsUI();
+      goToScreen('game-active');
+    }
+
+    function formatRupiah(amount) {
+      return 'Rp ' + amount.toLocaleString('id-ID');
+    }
+
+    function getActiveTargetComponentIndex() {
+      // Prioritas: 1) Part yang dipilih pemain (jika belum selesai), 2) Part terdekat dari posisi mekanik, 3) Part berikutnya yang belum selesai
+      if (GameState.selectedCompIndex !== null && GameState.componentProgress[GameState.selectedCompIndex] < 3) {
+        return GameState.selectedCompIndex;
+      }
+      if (GameState.nearestCompIndex !== null && GameState.componentProgress[GameState.nearestCompIndex] < 3) {
+        return GameState.nearestCompIndex;
+      }
+      const nextUnfinished = GameState.componentProgress.findIndex(p => p < 3);
+      return nextUnfinished !== -1 ? nextUnfinished : null;
+    }
+
+    function updateInteractionControlsUI() {
+      const wrapper = document.getElementById('interact-action-wrapper');
+      const btn = document.getElementById('btn-interact-primary');
+      const cycleBtn = document.getElementById('btn-cycle-part');
+      const iconEl = document.getElementById('interact-btn-icon');
+      const subEl = document.getElementById('interact-btn-sub');
+      const labelEl = document.getElementById('interact-btn-label');
+
+      if (!wrapper || !btn) return;
+
+      const targetIdx = getActiveTargetComponentIndex();
+      if (targetIdx === null || GameState.currentScreen !== 'game-active') {
+        wrapper.classList.add('hidden');
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      const unfinishedCount = GameState.componentProgress.filter(p => p < 3).length;
+      if (cycleBtn) {
+        cycleBtn.disabled = unfinishedCount <= 1;
+      }
+
+      const comp = COMPONENTS_DATA[targetIdx];
+      const progress = GameState.componentProgress[targetIdx];
+      const isNear = GameState.nearestCompIndex === targetIdx;
+
+      iconEl.textContent = comp.icon;
+      subEl.textContent = isNear
+        ? 'Mekanik Siap • Ketuk / [E]'
+        : 'Target Part • Ketuk / [E]';
+      labelEl.textContent = `PERBAIKI: ${comp.name.toUpperCase()} (${progress}/3)`;
+    }
+
+    function cycleSelectNextComponent() {
+      const unfinishedIndices = [];
+      GameState.componentProgress.forEach((p, idx) => {
+        if (p < 3) unfinishedIndices.push(idx);
+      });
+      if (unfinishedIndices.length === 0) return;
+
+      const currentTarget = getActiveTargetComponentIndex();
+      const posInList = unfinishedIndices.indexOf(currentTarget);
+      const nextIdx = unfinishedIndices[(posInList + 1) % unfinishedIndices.length];
+      selectAndFocusComponent(nextIdx, false);
+    }
+
+    function triggerPrimaryInteraction() {
+      const targetIdx = getActiveTargetComponentIndex();
+      if (targetIdx === null) return;
+      selectAndFocusComponent(targetIdx, true);
+    }
+
+    function interactWithSelectedOrNearestComponent() {
+      triggerPrimaryInteraction();
+    }
+
+    function updateGameHUD() {
+      document.getElementById('hud-player-name').textContent = GameState.playerName;
+      document.getElementById('hud-player-class').textContent = 'Kelas ' + GameState.playerClass;
+      document.getElementById('hud-money').textContent = formatRupiah(GameState.money);
+
+      const totalSolved = GameState.componentProgress.reduce((a, b) => a + b, 0);
+      const conditionPct = Math.max(5, Math.min(100, Math.round(35 + (totalSolved / 15) * 65 - GameState.mistakes * 8)));
+
+      document.getElementById('hud-condition-text').textContent = conditionPct + '%';
+      const condBar = document.getElementById('hud-condition-bar');
+      condBar.style.width = conditionPct + '%';
+      condBar.className = 'h-full transition-all duration-300 ' +
+        (conditionPct >= 75 ? 'bg-emerald-400' : conditionPct >= 40 ? 'bg-amber-400' : 'bg-rose-500');
+
+      document.getElementById('hud-mistakes-count').textContent = GameState.mistakes;
+      const heartsEl = document.getElementById('hud-hearts');
+      let heartsHTML = '';
+      for (let i = 0; i < 3; i++) {
+        heartsHTML += i < (3 - GameState.mistakes) ? '<span>🔧</span>' : '<span class="opacity-25">❌</span>';
+      }
+      heartsEl.innerHTML = heartsHTML;
+
+      document.getElementById('hud-solved-count').textContent = `${totalSolved}/15`;
+      document.getElementById('hud-solved-bar').style.width = `${(totalSolved / 15) * 100}%`;
+
+      // Checklist Komponen Interaktif (Bisa dipencet langsung)
+      let completedComp = 0;
+      const listEl = document.getElementById('hud-component-list');
+      listEl.innerHTML = '';
+
+      COMPONENTS_DATA.forEach((comp, idx) => {
+        const doneCount = GameState.componentProgress[idx];
+        const isDone = doneCount >= 3;
+        const isSelected = GameState.selectedCompIndex === idx && !isDone;
+        if (isDone) completedComp++;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = isDone;
+        btn.className = `w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-left transition-all ${
+          isDone
+            ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300 cursor-default'
+            : isSelected
+              ? 'bg-amber-400/25 border-amber-400 text-amber-200 cursor-pointer shadow-sm'
+              : 'bg-slate-800/85 hover:bg-slate-700/90 border-slate-600/70 text-slate-200 cursor-pointer active:scale-[0.98]'
+        }`;
+        btn.innerHTML = `
+          <span class="truncate font-semibold">${isDone ? '✅' : comp.icon} ${comp.name}</span>
+          <span class="font-roblox font-bold text-[10px] px-1.5 py-0.5 rounded ${isDone ? 'bg-emerald-500/30' : 'bg-slate-900/70'}">${doneCount}/3</span>
+        `;
+        if (!isDone) {
+          btn.onclick = () => selectAndFocusComponent(idx, true);
+        }
+        listEl.appendChild(btn);
+      });
+
+      document.getElementById('hud-comp-summary').textContent = `${completedComp}/5`;
+      updateInteractionControlsUI();
+      updateGarageWallBoard();
+    }
+
+    function openComponentRepairModal(compIdx) {
+      const doneCount = GameState.componentProgress[compIdx];
+      if (doneCount >= 3 || compIdx < 0 || compIdx >= COMPONENTS_DATA.length) return;
+
+      AudioEngine.playClick();
+      GameState.activeCompIndex = compIdx;
+      GameState.selectedCompIndex = compIdx;
+      GameState.isRepairModalOpen = true;
+      GameState.inspectZoom = CAMERA_ZOOM_CONFIG.DEFAULT_INSPECT_ZOOM;
+
+      // Fokuskan kamera 3D ke komponen yang dipilih
+      const worldPos = new THREE.Vector3();
+      if (componentMeshes[compIdx]) {
+        componentMeshes[compIdx].getWorldPosition(worldPos);
+        GameState.camTargetOverride = worldPos.clone();
+      }
+
+      renderRepairQuestion(compIdx);
+      document.getElementById('modal-repair').classList.add('active');
+    }
+
+    function closeRepairModal() {
+      AudioEngine.playClick();
+      GameState.isRepairModalOpen = false;
+      GameState.activeCompIndex = null;
+      GameState.camTargetOverride = null;
+      GameState.targetCamDistance = clampCameraZoom(GameState.targetCamDistance, false);
+      document.getElementById('modal-repair').classList.remove('active');
+      updateGameHUD();
+    }
+
+    function renderRepairQuestion(compIdx) {
+      const comp = COMPONENTS_DATA[compIdx];
+      const qIdx = GameState.componentProgress[compIdx];
+      const qData = comp.questions[qIdx];
+
+      document.getElementById('repair-comp-badge').textContent = `${comp.icon} ${comp.name}`;
+      document.getElementById('repair-step-badge').textContent = `Kalibrasi ${qIdx + 1} / 3`;
+      document.getElementById('repair-comp-title').textContent = `Perbaikan ${comp.name}`;
+      document.getElementById('repair-comp-status').textContent = `Status: ${comp.problemDesc}`;
+      document.getElementById('repair-mistakes-inline').textContent = `${GameState.mistakes}/3`;
+
+      document.getElementById('repair-question-text').textContent = qData.q;
+      document.getElementById('repair-feedback-box').classList.add('hidden');
+      document.getElementById('btn-repair-continue').classList.add('hidden');
+
+      const grid = document.getElementById('repair-options-grid');
+      grid.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      qData.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-roblox btn-dark p-3 text-left justify-start text-xs sm:text-sm w-full';
+        btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-amber-400/20 border border-amber-400 text-amber-300 flex items-center justify-center font-bold shrink-0">${letters[i]}</span> <span>${opt}</span>`;
+        btn.onclick = () => submitComponentAnswer(i);
+        grid.appendChild(btn);
+      });
+    }
+
+    function submitComponentAnswer(selectedIdx) {
+      const compIdx = GameState.activeCompIndex;
+      if (compIdx === null) return;
+
+      const comp = COMPONENTS_DATA[compIdx];
+      const qIdx = GameState.componentProgress[compIdx];
+      const qData = comp.questions[qIdx];
+      const isCorrect = selectedIdx === qData.answer;
+
+      const btns = document.getElementById('repair-options-grid').querySelectorAll('button');
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === qData.answer) {
+          b.classList.remove('btn-dark');
+          b.classList.add('btn-green');
+        } else if (i === selectedIdx && !isCorrect) {
+          b.classList.remove('btn-dark');
+          b.classList.add('btn-red');
+        }
+      });
+
+      const fbBox = document.getElementById('repair-feedback-box');
+      const fbTitle = document.getElementById('repair-feedback-title');
+      const fbText = document.getElementById('repair-feedback-text');
+      fbBox.classList.remove('hidden', 'bg-emerald-950/85', 'border-emerald-400', 'bg-rose-950/85', 'border-rose-400');
+
+      if (isCorrect) {
+        AudioEngine.playWrench();
+        setTimeout(() => AudioEngine.playCorrect(), 120);
+        GameState.correctAnswers++;
+        GameState.componentProgress[compIdx]++;
+        triggerRepairAnimation(compIdx, true);
+
+        // Jika part ini baru saja selesai 3/3, otomatis pindahkan seleksi ke part berikutnya yang belum selesai
+        if (GameState.componentProgress[compIdx] >= 3) {
+          const nextUnfinished = GameState.componentProgress.findIndex(p => p < 3);
+          GameState.selectedCompIndex = nextUnfinished !== -1 ? nextUnfinished : null;
+        }
+
+        fbBox.classList.add('bg-emerald-950/85', 'border-emerald-400');
+        fbTitle.textContent = '✅ Kalibrasi Berhasil! Komponen Terpasang Presisi';
+        fbTitle.className = 'font-roblox font-bold text-base mb-1 text-emerald-400';
+      } else {
+        AudioEngine.playWrong();
+        GameState.wrongAnswers++;
+        GameState.mistakes++;
+        GameState.money = Math.max(0, GameState.money - 50000);
+        triggerRepairAnimation(compIdx, false);
+
+        fbBox.classList.add('bg-rose-950/85', 'border-rose-400');
+        fbTitle.textContent = `❌ Kalibrasi Meleset! Kerusakan Bertambah (${GameState.mistakes}/3)`;
+        fbTitle.className = 'font-roblox font-bold text-base mb-1 text-rose-400';
+      }
+
+      document.getElementById('repair-mistakes-inline').textContent = `${GameState.mistakes}/3`;
+      fbText.textContent = 'Pembahasan: ' + qData.exp;
+      updateGameHUD();
+
+      const contBtn = document.getElementById('btn-repair-continue');
+      if (GameState.mistakes >= GameState.maxMistakes) {
+        contBtn.textContent = 'Lihat Kondisi Bengkel →';
+        contBtn.className = 'btn-roblox btn-red px-5 py-2.5 text-sm sm:text-base';
+      } else if (GameState.componentProgress[compIdx] >= 3) {
+        contBtn.textContent = `✔ ${comp.name} Selesai! Kembali ke Bengkel`;
+        contBtn.className = 'btn-roblox btn-green px-5 py-2.5 text-sm sm:text-base';
+      } else {
+        contBtn.textContent = 'Soal Kalibrasi Berikutnya →';
+        contBtn.className = 'btn-roblox btn-blue px-5 py-2.5 text-sm sm:text-base';
+      }
+      contBtn.classList.remove('hidden');
+    }
+
+    function handleRepairContinue() {
+      AudioEngine.playClick();
+
+      // Cek apakah Game Over (3 kesalahan)
+      if (GameState.mistakes >= GameState.maxMistakes) {
+        closeRepairModal();
+        triggerGameOverEnding();
+        return;
+      }
+
+      // Cek apakah semua 15 soal / 5 komponen sudah selesai
+      const totalSolved = GameState.componentProgress.reduce((a, b) => a + b, 0);
+      if (totalSolved >= 15) {
+        closeRepairModal();
+        triggerVictoryEnding();
+        return;
+      }
+
+      // Jika komponen saat ini belum selesai 3 soal, lanjut ke soal berikutnya di komponen ini
+      const compIdx = GameState.activeCompIndex;
+      if (compIdx !== null && GameState.componentProgress[compIdx] < 3) {
+        renderRepairQuestion(compIdx);
+      } else {
+        closeRepairModal();
+      }
+    }
+
+    function triggerVictoryEnding() {
+      GameState.gameResult = 'WIN';
+      AudioEngine.playEngineStart();
+      setTimeout(() => AudioEngine.playCorrect(), 450);
+
+      // Nyalakan lampu depan & efek partikel perayaan di motor
+      if (headlightSpot) headlightSpot.intensity = 3.2;
+      if (headlightBulbMat) headlightBulbMat.emissiveIntensity = 1.8;
+      spawnParticles(new THREE.Vector3(0, 1.2, 0), 0x10B981, 30);
+      spawnParticles(new THREE.Vector3(0, 1.5, 0), 0xFACC15, 25);
+
+      const basePay = 250000;
+      let tipPay = 0;
+      let tipDesc = '';
+      if (GameState.mistakes === 0) {
+        tipPay = 150000;
+        tipDesc = 'Sempurna tanpa kesalahan! Pelanggan memberikan bonus tip maksimal.';
+      } else if (GameState.mistakes === 1) {
+        tipPay = 75000;
+        tipDesc = 'Kerja bagus dengan hanya 1 kesalahan! Pelanggan memberikan bonus tip sedang.';
+      } else {
+        tipPay = 25000;
+        tipDesc = 'Motor berhasil menyala dengan 2 kesalahan. Pelanggan memberikan bonus tip kecil.';
+      }
+
+      const penalty = GameState.mistakes * 50000;
+      GameState.money += (basePay + tipPay);
+      updateGameHUD();
+
+      document.getElementById('victory-customer-msg').textContent =
+        `Mesin motor menyala halus dan lampu depan bersinar terang! ${tipDesc}`;
+      document.getElementById('vic-base-pay').textContent = formatRupiah(basePay);
+      document.getElementById('vic-tip-pay').textContent = '+ ' + formatRupiah(tipPay);
+      document.getElementById('vic-penalty-pay').textContent = '- ' + formatRupiah(penalty);
+      document.getElementById('vic-total-money').textContent = formatRupiah(GameState.money);
+
+      goToScreen('screen-victory');
+    }
+
+    function triggerGameOverEnding() {
+      GameState.gameResult = 'LOSE';
+      AudioEngine.playWrong();
+      spawnParticles(new THREE.Vector3(0, 1.0, 0), 0x1E293B, 35);
+      spawnParticles(new THREE.Vector3(0, 1.0, 0), 0xEF4444, 25);
+
+      GameState.money = 0;
+      updateGameHUD();
+      document.getElementById('go-total-money').textContent = formatRupiah(GameState.money);
+      goToScreen('screen-gameover');
+    }
+
+    /* =====================================================================
+       11. HALAMAN REFLEKSI PEMBELAJARAN
+       ===================================================================== */
+    function openReflectionScreen() {
+      const completedComp = GameState.componentProgress.filter(c => c >= 3).length;
+      document.getElementById('ref-identity').textContent = `${GameState.playerName} (${GameState.playerClass})`;
+      document.getElementById('ref-practice-score').textContent = `${GameState.practiceScore} / 100`;
+      document.getElementById('ref-correct-count').textContent = `${GameState.correctAnswers} Benar`;
+      document.getElementById('ref-wrong-count').textContent = `${GameState.wrongAnswers} Salah`;
+      document.getElementById('ref-comp-count').textContent = `${completedComp}/5 Komponen`;
+      document.getElementById('ref-money').textContent = formatRupiah(GameState.money);
+
+      const badge = document.getElementById('ref-status-badge');
+      if (GameState.gameResult === 'WIN') {
+        badge.textContent = '🏆 STATUS: BENGKEL SUKSES';
+        badge.className = 'px-3.5 py-1.5 rounded-xl font-roblox font-bold text-xs sm:text-sm bg-emerald-500/20 border border-emerald-400 text-emerald-300';
+      } else {
+        badge.textContent = '💥 STATUS: BENGKEL BANGKRUT';
+        badge.className = 'px-3.5 py-1.5 rounded-xl font-roblox font-bold text-xs sm:text-sm bg-rose-500/20 border border-rose-400 text-rose-300';
+      }
+
+      document.getElementById('ref-saved-banner').classList.add('hidden');
+      goToScreen('screen-reflection');
+    }
+
+    function saveReflectionFeedback() {
+      AudioEngine.playCorrect();
+      document.getElementById('ref-saved-banner').classList.remove('hidden');
+    }
+
+    /* =====================================================================
+       12. LOOP ANIMASI 3D, GERAK KARAKTER & LABEL KOMPONEN INTERAKTIF
+       ===================================================================== */
+    function updateFloatingComponentTags() {
+      const container = document.getElementById('floating-tags-container');
+      if (GameState.currentScreen !== 'game-active' || GameState.isRepairModalOpen) {
+        if (container.innerHTML !== '') container.innerHTML = '';
+        return;
+      }
+
+      const tempVec = new THREE.Vector3();
+      const activeTargetIdx = getActiveTargetComponentIndex();
+
+      COMPONENTS_DATA.forEach((comp, idx) => {
+        const mesh = componentMeshes[idx];
+        if (!mesh) return;
+
+        let tagEl = document.getElementById(`comp-tag-${idx}`);
+        if (!tagEl) {
+          tagEl = document.createElement('button');
+          tagEl.type = 'button';
+          tagEl.id = `comp-tag-${idx}`;
+          tagEl.onclick = (e) => {
+            e.stopPropagation();
+            selectAndFocusComponent(idx, true);
+          };
+          container.appendChild(tagEl);
+        }
+
+        mesh.getWorldPosition(tempVec);
+        tempVec.y += 0.72;
+        tempVec.project(camera);
+
+        if (tempVec.z < 1) {
+          const x = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
+          const y = (-tempVec.y * 0.5 + 0.5) * window.innerHeight;
+          const done = GameState.componentProgress[idx];
+          const isCompleted = done >= 3;
+          const isFocused = (activeTargetIdx === idx || GameState.hoveredCompIndex === idx) && !isCompleted;
+
+          if (isCompleted) {
+            tagEl.style.display = 'block';
+            tagEl.style.left = `${x}px`;
+            tagEl.style.top = `${y}px`;
+            tagEl.className = 'component-tag px-2 py-0.5 rounded-lg border border-emerald-300/80 bg-emerald-700/85 text-white text-[10px] sm:text-xs font-roblox font-bold shadow opacity-90';
+            tagEl.innerHTML = `✅ ${comp.name}`;
+          } else if (isFocused) {
+            const statusLabel = done === 0 ? 'RUSAK' : 'KALIBRASI';
+            tagEl.style.display = 'block';
+            tagEl.style.left = `${x}px`;
+            tagEl.style.top = `${y}px`;
+            tagEl.className = 'component-tag tag-damaged-pulse px-2.5 py-1 rounded-lg border-2 border-slate-950 bg-amber-400 text-slate-950 text-[10px] sm:text-xs font-roblox font-extrabold shadow-xl ring-2 ring-white';
+            tagEl.innerHTML = `⚠️ ${comp.name} • ${statusLabel} (${done}/3)`;
+          } else {
+            const statusLabel = done === 0 ? 'RUSAK' : 'PERLU KALIBRASI';
+            tagEl.style.display = 'block';
+            tagEl.style.left = `${x}px`;
+            tagEl.style.top = `${y}px`;
+            tagEl.className = 'component-tag tag-damaged-pulse px-2.5 py-1 rounded-lg border-2 border-amber-400 bg-rose-950/90 text-amber-200 text-[10px] sm:text-xs font-roblox font-bold shadow-lg';
+            tagEl.innerHTML = `⚠️ ${comp.name} • ${statusLabel} (${done}/3)`;
+          }
+        } else {
+          tagEl.style.display = 'none';
+        }
+      });
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // Animasi Cincin Sorotan & Beacon Peringatan 3D di atas part yang masih rusak
+      const activeTargetIdx = getActiveTargetComponentIndex();
+      componentHighlightRings.forEach((ring, idx) => {
+        if (!ring) return;
+        ring.lookAt(camera.position);
+        const isCompleted = GameState.componentProgress[idx] >= 3;
+        const isHighlighted = !isCompleted && (
+          activeTargetIdx === idx ||
+          GameState.hoveredCompIndex === idx ||
+          GameState.activeCompIndex === idx
+        );
+        if (isHighlighted && GameState.currentScreen === 'game-active') {
+          ring.material.opacity = 0.6 + Math.sin(elapsed * 7) * 0.35;
+          const s = 1 + Math.sin(elapsed * 6) * 0.09;
+          ring.scale.set(s, s, 1);
+        } else {
+          ring.material.opacity = 0;
+        }
+      });
+
+      componentWarningBeacons.forEach((beacon, idx) => {
+        if (!beacon) return;
+        const isCompleted = GameState.componentProgress[idx] >= 3;
+        if (!isCompleted && GameState.currentScreen === 'game-active') {
+          beacon.visible = true;
+          beacon.position.y = beacon.userData.baseY + Math.sin(elapsed * 4.5 + idx) * 0.07;
+          beacon.rotation.y = elapsed * 2.5;
+          const isTarget = activeTargetIdx === idx || GameState.hoveredCompIndex === idx;
+          const scaleVal = isTarget ? 1.25 : 0.95;
+          beacon.scale.setScalar(scaleVal);
+        } else {
+          beacon.visible = false;
+        }
+      });
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // Animasi Cincin Sorotan (Highlight Ring) pada setiap part motor
+      componentHighlightRings.forEach((ring, idx) => {
+        if (!ring) return;
+        ring.lookAt(camera.position);
+        const isCompleted = GameState.componentProgress[idx] >= 3;
+        const isHighlighted = !isCompleted && (
+          GameState.selectedCompIndex === idx ||
+          GameState.hoveredCompIndex === idx ||
+          GameState.activeCompIndex === idx
+        );
+        if (isHighlighted && GameState.currentScreen === 'game-active') {
+          ring.material.opacity = 0.55 + Math.sin(elapsed * 7) * 0.35;
+          const s = 1 + Math.sin(elapsed * 6) * 0.08;
+          ring.scale.set(s, s, 1);
+        } else {
+          ring.material.opacity = 0;
+        }
+      });
+
+      // Animasi Pelanggan (Senang melompat jika WIN, kecewa jika LOSE, idle mengangguk)
+      if (customerGroup) {
+        if (GameState.gameResult === 'WIN') {
+          customerGroup.position.y = Math.abs(Math.sin(elapsed * 6)) * 0.35;
+          customerLeftArm.rotation.z = -2.6;
+          customerRightArm.rotation.z = 2.6;
+        } else if (GameState.gameResult === 'LOSE') {
+          customerGroup.position.y = 0;
+          customerHead.rotation.y = Math.sin(elapsed * 8) * 0.35;
+          customerLeftArm.rotation.z = 0;
+          customerRightArm.rotation.z = 0;
+        } else {
+          customerGroup.position.y = Math.sin(elapsed * 2.2) * 0.03;
+          customerLeftArm.rotation.z = -0.15;
+          customerRightArm.rotation.z = 0.15;
+        }
+      }
+
+      // Animasi Motor (Bergetar halus jika mesin menyala saat menang, atau asap saat kalah)
+      if (motorcycleGroup) {
+        if (GameState.gameResult === 'WIN') {
+          motorcycleGroup.position.y = 0.08 + Math.sin(elapsed * 45) * 0.008;
+        } else if (GameState.gameResult === 'LOSE' && Math.random() < 0.25) {
+          spawnParticles(new THREE.Vector3(0.1, 0.8, 0), 0x475569, 1);
+        } else {
+          motorcycleGroup.position.y = 0.08;
+        }
+      }
+
+      // Update Partikel 3D
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        p.vel.y -= 9.8 * dt;
+        p.mesh.position.addScaledVector(p.vel, dt);
+        p.mesh.rotation.x += 5 * dt;
+        p.mesh.rotation.y += 5 * dt;
+        p.mesh.scale.setScalar(Math.max(0.01, p.life));
+        if (p.life <= 0) {
+          scene.remove(p.mesh);
+          particles.splice(i, 1);
+        }
+      }
+
+      // Logika Kamera & Gerak Karakter sesuai Halaman Aktif
+      if (GameState.currentScreen !== 'game-active') {
+        const orbitAngle = elapsed * 0.28;
+        camera.position.set(
+          Math.sin(orbitAngle) * 6.5,
+          3.4,
+          Math.cos(orbitAngle) * 6.5
+        );
+        camera.lookAt(0, 1.1, 0.4);
+      } else {
+        // Gerak Karakter Mekanik (Keyboard WASD/Panah ATAU Jalan Otomatis ke Part Terpilih)
+        if (!GameState.isPaused) {
+          let moveForward = 0;
+          let moveRight = 0;
+
+          if (GameState.keys['w'] || GameState.keys['arrowup']) moveForward += 1;
+          if (GameState.keys['s'] || GameState.keys['arrowdown']) moveForward -= 1;
+          if (GameState.keys['a'] || GameState.keys['arrowleft']) moveRight -= 1;
+          if (GameState.keys['d'] || GameState.keys['arrowright']) moveRight += 1;
+
+          const inputMag = Math.hypot(moveForward, moveRight);
+          if (inputMag > 0.05 && !GameState.isRepairModalOpen) {
+            GameState.walkTargetPos = null; // Batalkan jalan otomatis jika pemain memakai keyboard
+            if (inputMag > 1) {
+              moveForward /= inputMag;
+              moveRight /= inputMag;
+            }
+
+            const camDirX = -Math.sin(GameState.camYaw);
+            const camDirZ = -Math.cos(GameState.camYaw);
+            const camRightX = Math.cos(GameState.camYaw);
+            const camRightZ = -Math.sin(GameState.camYaw);
+
+            const worldDX = camDirX * moveForward + camRightX * moveRight;
+            const worldDZ = camDirZ * moveForward + camRightZ * moveRight;
+
+            const speed = 4.4 * dt;
+            let nextX = mechanicGroup.position.x + worldDX * speed;
+            let nextZ = mechanicGroup.position.z + worldDZ * speed;
+
+            nextX = Math.max(-8.8, Math.min(8.8, nextX));
+            nextZ = Math.max(-6.2, Math.min(8.2, nextZ));
+
+            const inMotorBox = Math.abs(nextX) < 1.75 && Math.abs(nextZ) < 0.78;
+            if (!inMotorBox) {
+              mechanicGroup.position.x = nextX;
+              mechanicGroup.position.z = nextZ;
+            }
+
+            mechanicGroup.rotation.y = Math.atan2(worldDX, worldDZ);
+
+            const walkCycle = Math.sin(elapsed * 12) * 0.65;
+            mechLeftLeg.rotation.x = walkCycle;
+            mechRightLeg.rotation.x = -walkCycle;
+            mechLeftArm.rotation.x = -walkCycle * 0.7;
+            if (wrenchSwingTimer <= 0) {
+              mechRightArm.rotation.x = walkCycle * 0.7;
+            }
+          } else if (GameState.walkTargetPos) {
+            // Gerak otomatis mekanik menuju part yang diklik / dipilih
+            const dx = GameState.walkTargetPos.x - mechanicGroup.position.x;
+            const dz = GameState.walkTargetPos.z - mechanicGroup.position.z;
+            const distToTarget = Math.hypot(dx, dz);
+
+            if (distToTarget > 0.12) {
+              const step = Math.min(distToTarget, 5.2 * dt);
+              const nx = dx / distToTarget;
+              const nz = dz / distToTarget;
+              mechanicGroup.position.x += nx * step;
+              mechanicGroup.position.z += nz * step;
+              mechanicGroup.rotation.y = Math.atan2(nx, nz);
+
+              const walkCycle = Math.sin(elapsed * 13) * 0.65;
+              mechLeftLeg.rotation.x = walkCycle;
+              mechRightLeg.rotation.x = -walkCycle;
+              mechLeftArm.rotation.x = -walkCycle * 0.7;
+              if (wrenchSwingTimer <= 0) {
+                mechRightArm.rotation.x = walkCycle * 0.7;
+              }
+            } else {
+              // Tiba di depan part -> hadapkan karakter ke motor
+              GameState.walkTargetPos = null;
+              mechanicGroup.rotation.y = Math.atan2(-mechanicGroup.position.x * 0.2, -mechanicGroup.position.z);
+            }
+          } else {
+            // Pose diam
+            mechLeftLeg.rotation.x *= 0.8;
+            mechRightLeg.rotation.x *= 0.8;
+            mechLeftArm.rotation.x *= 0.8;
+            if (wrenchSwingTimer <= 0) {
+              mechRightArm.rotation.x *= 0.8;
+            }
+          }
+
+          // Cek jarak karakter mekanik dengan 5 komponen motor
+          let closestIdx = null;
+          let closestDist = 2.25;
+          const compWorld = new THREE.Vector3();
+
+          componentMeshes.forEach((mesh, idx) => {
+            if (GameState.componentProgress[idx] >= 3) return;
+            mesh.getWorldPosition(compWorld);
+            const d = Math.hypot(
+              mechanicGroup.position.x - compWorld.x,
+              mechanicGroup.position.z - compWorld.z
+            );
+            if (d < closestDist) {
+              closestDist = d;
+              closestIdx = idx;
+            }
+          });
+
+          if (GameState.nearestCompIndex !== closestIdx) {
+            GameState.nearestCompIndex = closestIdx;
+            updateInteractionControlsUI();
+          }
+        }
+
+        // Animasi mengayunkan kunci pas saat berhasil memperbaiki
+        if (wrenchSwingTimer > 0) {
+          wrenchSwingTimer -= dt;
+          mechRightArm.rotation.x = -1.4 + Math.sin(elapsed * 28) * 0.6;
+        }
+
+        // Perbarui posisi fokus kamera saat mode inspeksi
+        if (GameState.camTargetOverride && GameState.activeCompIndex !== null && componentMeshes[GameState.activeCompIndex]) {
+          componentMeshes[GameState.activeCompIndex].getWorldPosition(GameState.camTargetOverride);
+        }
+
+        // Interpolasi Zoom In / Zoom Out yang mulus dan terbatasi ketat
+        const desiredDist = GameState.camTargetOverride
+          ? clampCameraZoom(GameState.inspectZoom, true)
+          : clampCameraZoom(GameState.targetCamDistance, false);
+        GameState.camDistance += (desiredDist - GameState.camDistance) * Math.min(1, dt * 10);
+
+        const focusTarget = GameState.camTargetOverride
+          ? GameState.camTargetOverride
+          : new THREE.Vector3(mechanicGroup.position.x * 0.45, 1.15, mechanicGroup.position.z * 0.45);
+
+        const dist = GameState.camDistance;
+        const desiredCamX = focusTarget.x + Math.sin(GameState.camYaw) * Math.cos(GameState.camPitch) * dist;
+        const desiredCamY = focusTarget.y + Math.sin(GameState.camPitch) * dist;
+        const desiredCamZ = focusTarget.z + Math.cos(GameState.camYaw) * Math.cos(GameState.camPitch) * dist;
+
+        // Batasi posisi kamera agar tetap berada di dalam batas ruangan bengkel
+        const clampedCamX = Math.max(-9.6, Math.min(9.6, desiredCamX));
+        const clampedCamY = Math.max(0.9, Math.min(6.2, desiredCamY));
+        const clampedCamZ = Math.max(-7.8, Math.min(9.2, desiredCamZ));
+
+        camera.position.lerp(new THREE.Vector3(clampedCamX, clampedCamY, clampedCamZ), Math.min(1, dt * 10));
+
+        // Efek getar kamera saat jawaban salah
+        if (cameraShakeTimer > 0) {
+          cameraShakeTimer -= dt;
+          camera.position.x += (Math.random() - 0.5) * 0.22;
+          camera.position.y += (Math.random() - 0.5) * 0.22;
+        }
+
+        camera.lookAt(focusTarget);
+        updateFloatingComponentTags();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // Inisialisasi saat halaman dimuat
+    window.onload = function () {
+      init3DScene();
+    };
+  </script>
+</body>
+</html>
